@@ -7,3 +7,4 @@ dist
 *.sqlite
 .wrangler
 .dev.vars
+.dev/

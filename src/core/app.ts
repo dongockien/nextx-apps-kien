@@ -236,7 +236,10 @@ export interface PageRequest {
 export function pageRoute(d: AppDeps, render: (req: PageRequest) => Promise<string>) {
   return async (c: Context) => {
     const raw = rawPageTicket(c)
-    if (!raw) return c.html(BOOT_HTML, 200, NO_STORE)
+    if (!raw) {
+      d.log('info', 'trang: khởi động bridge', { app: d.app, path: c.req.path })
+      return c.html(BOOT_HTML, 200, NO_STORE)
+    }
     let ticket: ContextTicket
     try {
       ticket = await verifyTicket(raw, d.creds.clientId, d.keys)
@@ -246,7 +249,9 @@ export function pageRoute(d: AppDeps, render: (req: PageRequest) => Promise<stri
       return c.html(page('Hết phiên', '<p class="err">Phiên đã hết hạn — đóng lại rồi mở lại từ NextX.</p>'), 401, NO_STORE)
     }
     try {
-      return c.html(await render({ c, ticket }), 200, NO_STORE)
+      const html = await render({ c, ticket })
+      d.log('info', 'trang', { app: d.app, ws: ticket.ws, path: c.req.path, via: c.req.header(SESSION_HEADER) ? 'bridge2' : c.req.query('nx_ticket') ? 'bridge1' : 'bearer' })
+      return c.html(html, 200, NO_STORE)
     } catch (e) {
       d.log('error', 'trang lỗi', { app: d.app, ws: ticket.ws, err: (e as Error).message })
       return c.html(page('Lỗi', '<p class="err">Không tải được trang — thử lại sau ít phút.</p>'), 500, NO_STORE)

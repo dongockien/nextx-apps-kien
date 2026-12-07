@@ -2,7 +2,7 @@
 
 Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gym, Chat, Nhân sự), làm ở vai **đối tác bên ngoài**: chỉ dùng tài liệu công khai ([developers.nextx.vn](https://developers.nextx.vn)), SDK `@nextxai/sdk`, CLI `@nextxai/cli` và công ty thử trên **sandbox**. Một dịch vụ chạy mọi app; mỗi app một OAuth client.
 
-> Trạng thái: **khung dùng chung xong, đã chạy trên sandbox, chờ duyệt (T2)**. Tiếp theo: App 01 (T3).
+> Trạng thái: **khung dùng chung xong (T2, chờ duyệt) + App Bridge v2 cho trang trong khung (đã chạy trên sandbox)**. Tiếp theo: App 05 (App 01 chờ mentor chọn hướng vì trùng hoa hồng có sẵn của lõi).
 
 ## Tiến độ
 
@@ -52,6 +52,21 @@ Khung lo phần mọi app đều cần, để mỗi app chỉ còn viết nghi�
 | Thẻ trong hồ sơ khách: vé thật ⇒ token theo công ty ⇒ đọc tên khách qua SDK ⇒ đếm lượt theo công ty | Hiện đúng; 368–1 538 ms khi đã có token (lần đầu 2 660 ms do tải khoá + xin token) |
 | ⚡ gọi từ luật tự động (kích hoạt hẹn giờ) | Chạy đúng một lần, ghi 1 dòng; `app logs`: `automation.action ok 1166 ms` |
 | Xác thực lời gọi ⚡ (tài liệu chưa nói) | NextX gửi vé ngữ cảnh ở `Authorization: Bearer`; `Idempotency-Key` dạng `auto:<mã luật>:<mã lượt chạy>` |
+
+### Khung — App Bridge v2 (07/12/2026, sau T2)
+Trang trong khung NextX (cài đặt, page, hộp thoại) dùng `@nextxai/app-bridge@2`. **Đo trên sandbox** bằng nút "Cài lời chào (app mẫu)" trong menu "…" của hồ sơ khách:
+
+| Kiểm | Kết quả |
+|---|---|
+| NextX mở hộp thoại | URL có `nx_bridge=2`, **không có vé** trên URL |
+| Trang khởi động ⇒ xin vé ⇒ tải lại kèm `x-nextx-session` | Trang hiện đủ (Network: `settings` 200 document ⇒ 200 fetch) |
+| Lưu bằng `nxApi` (vé ở `Authorization: Bearer`) | 200, thông báo của NextX "Đã lưu cài đặt"; thẻ ở hồ sơ hiện lời chào mới |
+
+Lưu ý khi chạy thử: `nextx app dev` chỉ chuyển thẻ và ⚡ qua đường hầm; trang trong khung do trình duyệt tải thẳng URL của bản khai. Thử trang thì deploy bản khai tạm trỏ đường hầm:
+```powershell
+node scripts/ban-khai-dev.mjs <app> https://<đường-hầm>.trycloudflare.com   # ghi .dev/<app>.nextx.app.json, phiên bản theo giờ
+nextx --sandbox app deploy .dev\<app>.nextx.app.json --client <client_id>
+```
 
 ### Luồng một lời gọi thẻ
 ```mermaid
