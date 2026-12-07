@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CONTACT, testServer, validateCard, WS_A, WS_B } from './helpers.js'
+import { CONTACT, envFor, testServer, validateCard, WS_A, WS_B } from './helpers.js'
 
 type S = Awaited<ReturnType<typeof testServer>>
 const cardCall = (s: S, auth?: string) =>
@@ -81,7 +81,9 @@ describe('app mẫu — ⚡ hành động chống trùng', () => {
 
 describe('máy chủ', () => {
   it('app thiếu khoá bị bỏ qua, /health liệt kê app đang bật', async () => {
-    const s = await testServer()
+    const s = await testServer({ env: envFor('mau') })
     expect(await (await s.app.request('/health')).json()).toMatchObject({ ok: true, apps: ['mau'] })
+    const t = await testServer()
+    expect(await (await t.app.request('/health')).json()).toMatchObject({ ok: true, apps: ['mau', 'bao-slack'] })
   })
 })
