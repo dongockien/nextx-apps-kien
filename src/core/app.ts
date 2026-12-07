@@ -1,6 +1,8 @@
 import type { Context, Hono } from 'hono'
 import { verifyWebhook, WebhookVerificationError, type WebhookEvent } from '@nextxai/sdk/webhooks'
 import { card, errorCard, type Card } from './blocks.js'
+import { BOOT_HTML, SESSION_HEADER } from './bridge.js'
+import { page } from './html.js'
 import type { AppCredentials, Config } from './config.js'
 import { IdemBusyError, once } from './idem.js'
 import type { Logger } from './log.js'
@@ -208,9 +210,77 @@ export class ActionError extends Error {}
 
 /* ---------- Trang app (iframe) ---------- */
 
-/** Vé của trang: App Bridge 1 gắn `nx_ticket` lên URL. Đổi sang phiên riêng ngay khi mở (vé sống 60 giây), không lưu vé. */
+/**
+ * Vé của trang, theo thứ tự: header `x-nextx-session` (lần tải sau trang khởi động, bridge 2) · `Authorization: Bearer`
+ * (`nx.fetch` của bridge 2) · `?nx_ticket=` (bridge 1). Không lưu vé; mỗi lời gọi từ trang mang vé mới.
+ */
+export function rawPageTicket(c: Context): string | undefined {
+  return c.req.header(SESSION_HEADER) ?? c.req.header('authorization') ?? c.req.query('nx_ticket') ?? undefined
+}
+
 export async function pageTicket(c: Context, d: AppDeps): Promise<ContextTicket> {
-  return verifyTicket(c.req.query('nx_ticket') ?? c.req.header('x-nextx-session'), d.creds.clientId, d.keys)
+  return verifyTicket(rawPageTicket(c), d.creds.clientId, d.keys)
+}
+
+const NO_STORE = { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }
+
+export interface PageRequest {
+  c: Context
+  ticket: ContextTicket
+}
+
+/**
+ * Route GET của trang app (cài đặt, page, hộp thoại). Không vé ⇒ trang khởi động bridge 2 (tự xin vé rồi tải lại);
+ * vé sai/hết hạn ⇒ 401 kèm trang báo mở lại; lỗi ⇒ trang lỗi, không lộ chi tiết.
+ */
+export function pageRoute(d: AppDeps, render: (req: PageRequest) => Promise<string>) {
+  return async (c: Context) => {
+    const raw = rawPageTicket(c)
+    if (!raw) return c.html(BOOT_HTML, 200, NO_STORE)
+    let ticket: ContextTicket
+    try {
+      ticket = await verifyTicket(raw, d.creds.clientId, d.keys)
+    } catch (e) {
+      if (!(e instanceof TicketError)) throw e
+      d.log('warn', 'trang: vé bị từ chối', { app: d.app, reason: e.message })
+      return c.html(page('Hết phiên', '<p class="err">Phiên đã hết hạn — đóng lại rồi mở lại từ NextX.</p>'), 401, NO_STORE)
+    }
+    try {
+      return c.html(await render({ c, ticket }), 200, NO_STORE)
+    } catch (e) {
+      d.log('error', 'trang lỗi', { app: d.app, ws: ticket.ws, err: (e as Error).message })
+      return c.html(page('Lỗi', '<p class="err">Không tải được trang — thử lại sau ít phút.</p>'), 500, NO_STORE)
+    }
+  }
+}
+
+export interface PageApiRequest {
+  ticket: ContextTicket
+  body: Record<string, unknown>
+}
+
+/**
+ * Route POST mà trang gọi qua `nxApi` (vé ở `Authorization: Bearer`). Sai vé ⇒ 401; `ActionError` ⇒ 422 kèm câu báo
+ * hiện cho người dùng; lỗi khác ⇒ 500 câu chung.
+ */
+export function pageApiRoute(d: AppDeps, run: (req: PageApiRequest) => Promise<unknown>) {
+  return async (c: Context) => {
+    let ticket: ContextTicket
+    try {
+      ticket = await verifyTicket(c.req.header('authorization'), d.creds.clientId, d.keys)
+    } catch (e) {
+      if (!(e instanceof TicketError)) throw e
+      return c.json({ error: { message: 'Hết phiên — đóng lại rồi mở lại từ NextX.' } }, 401)
+    }
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
+    try {
+      return c.json({ ok: true, result: (await run({ ticket, body })) ?? null }, 200, NO_STORE)
+    } catch (e) {
+      if (e instanceof ActionError) return c.json({ error: { message: e.message } }, 422)
+      d.log('error', 'API trang lỗi', { app: d.app, ws: ticket.ws, err: (e as Error).message })
+      return c.json({ error: { message: 'Lỗi tạm thời — thử lại sau ít phút.' } }, 500)
+    }
+  }
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
