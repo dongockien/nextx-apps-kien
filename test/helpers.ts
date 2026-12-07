@@ -1,0 +1,90 @@
+import { Ajv2020 } from 'ajv/dist/2020.js'
+import formatsPlugin from 'ajv-formats'
+import { exportJWK, generateKeyPair, SignJWT, createLocalJWKSet, type JWK, type KeyLike } from 'jose'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { signWebhook } from '@nextxai/sdk/webhooks'
+import { openSqlJs } from '../src/core/store.js'
+import { buildServer } from '../src/server.js'
+import type { AppDef } from '../src/core/app.js'
+
+export const CLIENT_ID = 'nxa_test_client'
+export const WS_A = '11111111-1111-1111-1111-111111111111'
+export const WS_B = '22222222-2222-2222-2222-222222222222'
+export const USER = '33333333-3333-3333-3333-333333333333'
+export const CONTACT = '44444444-4444-4444-4444-444444444444'
+export const WH_SECRET = 'whsec_' + Buffer.from('k'.repeat(32)).toString('base64')
+export const API = 'https://api-dev.nextx.vn'
+
+const ROOT = join(__dirname, '..')
+
+/** Cặp khoá ES256 giả lập khoá ký vé của NextX + JWKS cục bộ. */
+export async function ticketKit() {
+  const { privateKey, publicKey } = await generateKeyPair('ES256')
+  const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256', use: 'sig' }
+  const keys = createLocalJWKSet({ keys: [jwk] })
+  const sign = (claims: Record<string, unknown> = {}, opts: { aud?: string; expSec?: number; key?: KeyLike } = {}) =>
+    new SignJWT({ ws: WS_A, uid: USER, surface: 'crm.contact.sidebar', record: { type: 'crm.contact', id: CONTACT }, ...claims })
+      .setProtectedHeader({ alg: 'ES256', kid: 'k1' })
+      .setAudience(opts.aud ?? CLIENT_ID)
+      .setIssuedAt()
+      .setExpirationTime(Math.floor(Date.now() / 1000) + (opts.expSec ?? 60))
+      .sign(opts.key ?? privateKey)
+  return { keys, sign }
+}
+
+export async function freshDb() {
+  const dir = join(ROOT, 'db')
+  return openSqlJs(readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(join(dir, f), 'utf8')))
+}
+
+export function signedWebhook(body: object, secret = WH_SECRET) {
+  const raw = JSON.stringify(body)
+  const id = (body as { id: string }).id
+  const ts = Math.floor(Date.now() / 1000)
+  return { raw, headers: { 'content-type': 'application/json', 'webhook-id': id, 'webhook-timestamp': String(ts), 'webhook-signature': signWebhook(secret, id, ts, raw) } }
+}
+
+/** fetch giả lập NextX: cấp token theo công ty, trả hồ sơ khách. Ghi lại mọi lời gọi. */
+export function fakeNextx(opts: { contactName?: string; failContacts?: boolean } = {}) {
+  const calls: { url: string; init?: RequestInit }[] = []
+  let n = 0
+  const f: typeof fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const req = input instanceof Request ? input : null
+    calls.push({ url, init: init ?? (req ? { method: req.method, headers: req.headers } : undefined) })
+    if (url.endsWith('/api/v1/iam/oauth2/token')) {
+      const ws = new URLSearchParams(String(init?.body)).get('workspace_id')
+      return Response.json({ access_token: `tok-${ws}-${++n}`, expires_in: 3600 })
+    }
+    if (url.includes('/api/v1/crm/contacts/')) {
+      if (opts.failContacts) return new Response('boom', { status: 500 })
+      return Response.json({ id: CONTACT, fullName: opts.contactName ?? 'Nguyễn Văn A' })
+    }
+    return new Response('not found', { status: 404 })
+  }
+  return { fetch: f, calls }
+}
+
+export function envFor(app = 'mau') {
+  const p = app.toUpperCase().replace(/-/g, '_')
+  return { NEXTX_API_URL: API, PUBLIC_URL: 'https://apps-kien.example.com', [`${p}_CLIENT_ID`]: CLIENT_ID, [`${p}_CLIENT_SECRET`]: 'sec', [`${p}_WEBHOOK_SECRET`]: WH_SECRET }
+}
+
+export async function testServer(o: { apps?: AppDef[]; contactName?: string; failContacts?: boolean } = {}) {
+  const kit = await ticketKit()
+  const db = await freshDb()
+  const nx = fakeNextx(o)
+  const lines: string[] = []
+  const { logger } = await import('../src/core/log.js')
+  const s = buildServer({ env: envFor(), db, keys: kit.keys, fetchImpl: nx.fetch, apps: o.apps, log: logger({}, (l) => lines.push(l)) })
+  return { ...s, kit, db, nx, lines }
+}
+
+const ajv = new Ajv2020({ allErrors: true, strict: false })
+// ajv-formats là CommonJS: lấy hàm ở .default khi nạp qua ESM.
+const addFormats = ((formatsPlugin as unknown as { default?: typeof formatsPlugin }).default ?? formatsPlugin) as unknown as (a: Ajv2020) => void
+addFormats(ajv)
+/** Schema công khai tải ngày 07/12/2026 từ developers.nextx.vn/schema/{app,blocks}/v1.json. */
+export const validateManifest = ajv.compile(JSON.parse(readFileSync(join(__dirname, 'fixtures/app-v1.json'), 'utf8')))
+export const validateCard = ajv.compile(JSON.parse(readFileSync(join(__dirname, 'fixtures/blocks-v1.json'), 'utf8')))

@@ -1,0 +1,32 @@
+{
+  "name": "nextx-apps-kien",
+  "private": true,
+  "type": "module",
+  "description": "Ứng dụng trên nền tảng mở rộng NextX, làm ở vai đối tác bên ngoài — một dịch vụ cho mọi app, mỗi app một OAuth client.",
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/node.ts",
+    "start": "tsx --env-file=.env src/node.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "@nextxai/sdk": "^0.4.2",
+    "hono": "^4.6.14",
+    "jose": "^5.9.6",
+    "sql.js": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "@types/sql.js": "^1.4.9",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

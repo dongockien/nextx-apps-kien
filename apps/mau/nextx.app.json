@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developers.nextx.vn/schema/app/v1.json",
+  "app": "thu-nghiem-kien",
+  "version": "0.2.0",
+  "type": "private",
+  "pricing": { "model": "free" },
+  "name": { "vi": "Thử nghiệm khung", "en": "Framework test" },
+  "tagline": { "vi": "App mẫu kiểm khung dùng chung: thẻ, hành động, vòng đời", "en": "Sample app to test the shared framework" },
+  "dataNotes": [
+    { "vi": "Chỉ lưu số lần mở thẻ theo hồ sơ khách và ghi chú do luật tự động tạo", "en": "Stores card open counts per contact and notes created by automation" }
+  ],
+  "auth": { "scopes": ["crm.contacts.view"] },
+  "webhooks": { "url": "https://apps-kien.example.com/mau/webhooks", "events": [] },
+  "extensions": [
+    {
+      "type": "card",
+      "surface": "crm.contact.sidebar",
+      "title": { "vi": "Thử nghiệm khung", "en": "Framework test" },
+      "fetch": "https://apps-kien.example.com/mau/cards/contact",
+      "mobile": true
+    }
+  ],
+  "automation": {
+    "actions": [
+      {
+        "key": "ghi_nhan",
+        "label": { "vi": "Ghi nhận thử (app mẫu)", "en": "Test note (sample app)" },
+        "inputs": [{ "key": "contact", "type": "ref:crm.contact", "required": true }],
+        "url": "https://apps-kien.example.com/mau/actions/ghi-nhan"
+      }
+    ]
+  },
+  "support": { "email": "support@example.com", "privacy": "https://apps-kien.example.com/privacy" }
+}

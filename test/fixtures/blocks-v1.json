@@ -1,0 +1,654 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.nextx.vn/schema/blocks/v1.json",
+  "title": "NextX App Card Blocks v1",
+  "description": "Phản hồi của app khi NextX gọi 'fetch' của thẻ/widget. NextX tự vẽ trên web và Flutter. Tối đa 32 KB, 40 khối. Không HTML, không script.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "blocks"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "ttl": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 300,
+      "description": "Giây được đệm. 0 = không đệm."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Ghi đè tiêu đề thẻ trong bản khai"
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "short": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "tone": {
+      "enum": [
+        "success",
+        "warning",
+        "danger",
+        "info",
+        "neutral"
+      ]
+    },
+    "format": {
+      "enum": [
+        "text",
+        "number",
+        "money",
+        "percent",
+        "date",
+        "datetime"
+      ]
+    },
+    "value": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "action",
+            "modal",
+            "openRecord",
+            "link",
+            "refresh"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "kind=action: NextX POST /apps/actions với key này"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 1000,
+          "description": "kind=modal|link"
+        },
+        "size": {
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[a-z]+\\.[a-z_]+$"
+            },
+            "id": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        },
+        "confirm": {
+          "$ref": "#/$defs/short"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "key"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "modal",
+                  "link"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "openRecord"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "record"
+            ]
+          }
+        }
+      ]
+    },
+    "button": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "action"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "style": {
+          "enum": [
+            "primary",
+            "secondary",
+            "danger"
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      }
+    },
+    "formField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "label"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "type": {
+          "enum": [
+            "input",
+            "number",
+            "select",
+            "date",
+            "toggle",
+            "textarea"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/short"
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "heading",
+            "stat",
+            "statGroup",
+            "keyValue",
+            "badge",
+            "table",
+            "progress",
+            "sparkline",
+            "image",
+            "button",
+            "buttonRow",
+            "form",
+            "divider",
+            "empty",
+            "error"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "muted": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "heading"
+            },
+            "text": {
+              "$ref": "#/$defs/short"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "stat"
+            },
+            "label": {
+              "$ref": "#/$defs/short"
+            },
+            "value": {
+              "$ref": "#/$defs/value"
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "format": {
+              "$ref": "#/$defs/format"
+            },
+            "delta": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "statGroup"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/short"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/value"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "format": {
+                    "$ref": "#/$defs/format"
+                  },
+                  "delta": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "keyValue"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/short"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/value"
+                  },
+                  "format": {
+                    "$ref": "#/$defs/format"
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "badge"
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "table"
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key",
+                  "label"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "$ref": "#/$defs/short"
+                  },
+                  "format": {
+                    "$ref": "#/$defs/format"
+                  }
+                }
+              }
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/value"
+                }
+              }
+            }
+          },
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "progress"
+            },
+            "label": {
+              "$ref": "#/$defs/short"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            }
+          },
+          "required": [
+            "value",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "sparkline"
+            },
+            "label": {
+              "$ref": "#/$defs/short"
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 60,
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "points"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "image"
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "alt": {
+              "$ref": "#/$defs/short"
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 240
+            }
+          },
+          "required": [
+            "url",
+            "alt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "button"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "style": {
+              "enum": [
+                "primary",
+                "secondary",
+                "danger"
+              ]
+            },
+            "action": {
+              "$ref": "#/$defs/action"
+            }
+          },
+          "required": [
+            "label",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "buttonRow"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/$defs/button"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "form"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/formField"
+              }
+            },
+            "submit": {
+              "$ref": "#/$defs/button"
+            }
+          },
+          "required": [
+            "fields",
+            "submit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "divider"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "empty"
+            },
+            "text": {
+              "$ref": "#/$defs/short"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "error"
+            },
+            "text": {
+              "$ref": "#/$defs/short"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

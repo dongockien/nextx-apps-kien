@@ -1,0 +1,729 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.nextx.vn/schema/app/v1.json",
+  "title": "NextX App Manifest v1 (nextx.app.json)",
+  "description": "Bản khai một app NextX. Mỗi lần deploy tạo một phiên bản bất biến.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "app",
+    "version",
+    "type",
+    "name",
+    "auth"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "app": {
+      "description": "Mã app, cũng là tiền tố dữ liệu của app (app.{app}.*). Không đổi được sau lần deploy đầu.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,39}$"
+    },
+    "version": {
+      "description": "SemVer. Mỗi deploy phải tăng.",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "type": {
+      "enum": [
+        "private",
+        "first_party",
+        "public"
+      ],
+      "description": "D2 — ba loại app"
+    },
+    "brand": {
+      "description": "Chợ nào hiện app. Bỏ trống = nextx.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "nextx",
+          "gymmaster"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "pricing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model"
+      ],
+      "properties": {
+        "model": {
+          "const": "free",
+          "description": "Chỉ 'free'."
+        }
+      }
+    },
+    "name": {
+      "$ref": "#/$defs/i18n"
+    },
+    "description": {
+      "$ref": "#/$defs/i18n"
+    },
+    "categories": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 3,
+      "items": {
+        "enum": [
+          "channels",
+          "ecommerce",
+          "accounting",
+          "payment",
+          "telephony",
+          "gym",
+          "health",
+          "ai",
+          "productivity",
+          "marketing",
+          "hr",
+          "logistics"
+        ]
+      }
+    },
+    "tagline": {
+      "$ref": "#/$defs/i18nShort",
+      "description": "Chợ — câu giới thiệu 1 dòng (≤ 80 ký tự) hiện trên thẻ app. App công khai bắt buộc."
+    },
+    "screenshots": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Chợ — ảnh chụp màn hình (https, PNG/JPEG/WebP, tỉ lệ 16:10 khuyên dùng). App công khai cần ≥ 1.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "$ref": "#/$defs/httpsUrl"
+          },
+          "caption": {
+            "$ref": "#/$defs/i18nShort"
+          }
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Chợ — \"Làm được gì\", mỗi dòng ≤ 120 ký tự.",
+      "items": {
+        "$ref": "#/$defs/i18nLine"
+      }
+    },
+    "dataNotes": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Chợ — cam kết về dữ liệu nói bằng câu, vd \"Không đọc tin nhắn chat\".",
+      "items": {
+        "$ref": "#/$defs/i18nLine"
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scopes"
+      ],
+      "properties": {
+        "scopes": {
+          "description": "Mã permission của IAM ( §2.2) hoặc app_data.read / app_data.write.",
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z_]+(\\.[a-z_]+){1,3}$"
+          }
+        },
+        "redirectUris": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/httpsUrl"
+          },
+          "maxItems": 10
+        }
+      }
+    },
+    "webhooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "events"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "events": {
+          "description": "Mã sự kiện trong event_type_registry. Sự kiện app.* luôn được gửi, không cần khai.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z_]+(\\.[a-z_]+){1,3}$"
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/fieldOnObject"
+          }
+        },
+        "objects": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/customObject"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/extension"
+      }
+    },
+    "automation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/automationAction"
+          }
+        },
+        "triggers": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/automationTrigger"
+          }
+        }
+      }
+    },
+    "functions": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Hàm chạy trong hộp cát của lõi (chỉ app private / first_party ở v1).",
+      "items": {
+        "$ref": "#/$defs/function"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        }
+      }
+    },
+    "embed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origins"
+      ],
+      "properties": {
+        "origins": {
+          "description": "Tên miền được nạp iframe (CSP frame-src). Mọi URL iframe trong bản khai phải thuộc danh sách này.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^https://[a-z0-9.-]+(:[0-9]{2,5})?$"
+          }
+        }
+      }
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "privacy": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "homepage": {
+          "$ref": "#/$defs/httpsUrl"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vi"
+      ],
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "httpsUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,39}$"
+    },
+    "objectRef": {
+      "description": "Đối tượng NextX: {module}.{object}",
+      "enum": [
+        "crm.contact",
+        "crm.lead",
+        "crm.deal",
+        "crm.ticket",
+        "sales.order",
+        "sales.product",
+        "gym.member",
+        "gym.subscription",
+        "hrm.employee",
+        "comm.conversation",
+        "finance.receipt",
+        "call.record",
+        "office.task"
+      ]
+    },
+    "fieldType": {
+      "enum": [
+        "string",
+        "text",
+        "number",
+        "money",
+        "bool",
+        "date",
+        "datetime",
+        "enum",
+        "multi_enum",
+        "url",
+        "email",
+        "phone"
+      ]
+    },
+    "fieldDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "type": {
+          "$ref": "#/$defs/fieldType"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "filterable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fieldOnObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "key",
+        "type"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "type": {
+          "$ref": "#/$defs/fieldType"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "filterable": {
+          "type": "boolean"
+        },
+        "on": {
+          "$ref": "#/$defs/objectRef"
+        }
+      }
+    },
+    "customObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "fields"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "items": {
+            "$ref": "#/$defs/fieldDef"
+          }
+        },
+        "associations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/objectRef"
+          }
+        }
+      }
+    },
+    "surface": {
+      "description": "",
+      "type": "string",
+      "pattern": "^(crm\\.contact\\.(sidebar|tab)|crm\\.deal\\.sidebar|sales\\.order\\.sidebar|gym\\.member\\.sidebar|chat\\.conversation\\.sidebar|chat\\.composer|call\\.(record|active)\\.sidebar|office\\.task\\.sidebar|[a-z]+\\.[a-z_]+\\.(more|bulk)|nav\\.[a-z]+|home\\.today|settings\\.app)$"
+    },
+    "opens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "url"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "modal",
+            "page"
+          ]
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "size": {
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        }
+      }
+    },
+    "extension": {
+      "type": "object",
+      "required": [
+        "type",
+        "surface"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "card",
+            "action",
+            "page",
+            "widget"
+          ]
+        },
+        "surface": {
+          "$ref": "#/$defs/surface"
+        },
+        "title": {
+          "$ref": "#/$defs/i18n"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "description": {
+          "$ref": "#/$defs/i18n"
+        },
+        "fetch": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "opens": {
+          "$ref": "#/$defs/opens"
+        },
+        "mobile": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "card",
+                  "widget"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "fetch",
+              "title"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "label",
+              "opens"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "page"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "url",
+              "title"
+            ]
+          }
+        }
+      ]
+    },
+    "automationInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^(string|number|bool|date|enum|ref:[a-z]+\\.[a-z_]+)$"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "automationAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "url"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/automationInput"
+          }
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        }
+      }
+    },
+    "automationTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "subject"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "subject": {
+          "$ref": "#/$defs/objectRef"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "string",
+              "number",
+              "bool",
+              "date"
+            ]
+          }
+        }
+      }
+    },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "target"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "target": {
+          "enum": [
+            "crm.lead.assign",
+            "sales.pricing.adjust",
+            "crm.lead.score"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "file": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Đường dẫn tệp JS (CLI đọc rồi điền `source` lúc deploy)."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 65536,
+          "description": "Mã JS — `export default function (input) {…}`."
+        }
+      }
+    },
+    "i18nShort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vi"
+      ],
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "i18nLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vi"
+      ],
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    }
+  }
+}

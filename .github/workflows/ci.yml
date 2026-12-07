@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kiem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # Gồm kiểm bản khai mọi app và khối thẻ theo schema công khai (test/fixtures, tải từ developers.nextx.vn).
+      # `nextx app validate` cần đăng nhập (góp ý G-19) nên không chạy ở CI; chạy tay trước khi deploy.
+      - run: npm test
+      - name: Quét bí mật lọt vào mã
+        run: |
+          if git grep -nE '(whsec_[A-Za-z0-9+/=]{20,}|nxs_[A-Za-z0-9]{16,}|client_secret\s*[:=]\s*["'\''][^"'\'' ]{8,})' -- ':!test/**' ':!*.md'; then
+            echo "Có chuỗi giống bí mật trong mã" && exit 1
+          fi
+
+  schema-moi:
+    # Báo khi schema công khai đổi so với bản trong test/fixtures (nền tảng đang thay đổi nhanh).
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for s in app blocks; do
+            curl -sf "https://developers.nextx.vn/schema/$s/v1.json" -o "/tmp/$s.json"
+            python3 -c "import json,sys; a=json.load(open('/tmp/$s.json')); b=json.load(open('test/fixtures/$s-v1.json')); sys.exit(0 if a==b else 1)" \
+              || { echo "::warning::schema $s/v1.json công khai đã đổi — cập nhật test/fixtures"; exit 1; }
+          done
