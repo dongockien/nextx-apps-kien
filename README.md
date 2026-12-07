@@ -2,7 +2,7 @@
 
 Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gym, Chat, Nhân sự), làm ở vai **đối tác bên ngoài**: chỉ dùng tài liệu công khai ([developers.nextx.vn](https://developers.nextx.vn)), SDK `@nextxai/sdk`, CLI `@nextxai/cli` và công ty thử trên **sandbox**. Một dịch vụ chạy mọi app; mỗi app một OAuth client.
 
-> Trạng thái: **khung dùng chung xong, đã chạy trên sandbox, chờ duyệt (T2)**. Tiếp theo: App 01 (T3).
+> Trạng thái: **khung dùng chung xong (T2, chờ duyệt) + App Bridge v2 cho trang trong khung (đã chạy trên sandbox)**. Tiếp theo: App 05 (App 01 chờ mentor chọn hướng vì trùng hoa hồng có sẵn của lõi).
 
 ## Tiến độ
 
@@ -41,6 +41,7 @@ Khung lo phần mọi app đều cần, để mỗi app chỉ còn viết nghi�
 | ⚡ Hành động | Bắt buộc `Idempotency-Key`; chạy đúng một lần dù NextX thử lại (1, 5, 30 phút); lỗi nghiệp vụ ⇒ 422 kèm câu báo người dùng đọc được |
 | Webhook vòng đời | Kiểm chữ ký (Standard Webhooks), trả `endpoint.verification`, chống trùng; cài ⇒ ghi công ty; gỡ ⇒ quên token; yêu cầu xoá dữ liệu ⇒ xoá mọi bảng của app theo công ty |
 | Thẻ | Khối theo schema công khai; tự cắt ≤ 40 khối, ≤ 32 KB, ttl ≤ 300; quá 2,5 s ⇒ thẻ lỗi có nút tải lại thay vì để NextX báo timeout |
+| Trang trong khung (App Bridge v2) | Trang cài đặt/page/hộp thoại: mở lần đầu không vé ⇒ trang khởi động xin vé qua `@nextxai/app-bridge@2` rồi tải lại kèm header `x-nextx-session` (vé không nằm trên URL); trang gọi API của app bằng `nxApi` (vé mới mỗi lần); giao diện NextX sáng/tối bằng bộ `app-bridge/ui`; `nxToast`, `nxClose`. Bridge 1 (`?nx_ticket=`) vẫn nhận |
 | CSDL | Kiểu SQLite: `sql.js` (máy, test) hoặc Cloudflare D1; mọi bảng có `workspace_id` |
 | An toàn | Nhật ký JSON tự che SĐT, email, token; AES-GCM cho bí mật của khách; ký trạng thái biểu mẫu |
 
@@ -51,6 +52,21 @@ Khung lo phần mọi app đều cần, để mỗi app chỉ còn viết nghi�
 | Thẻ trong hồ sơ khách: vé thật ⇒ token theo công ty ⇒ đọc tên khách qua SDK ⇒ đếm lượt theo công ty | Hiện đúng; 368–1 538 ms khi đã có token (lần đầu 2 660 ms do tải khoá + xin token) |
 | ⚡ gọi từ luật tự động (kích hoạt hẹn giờ) | Chạy đúng một lần, ghi 1 dòng; `app logs`: `automation.action ok 1166 ms` |
 | Xác thực lời gọi ⚡ (tài liệu chưa nói) | NextX gửi vé ngữ cảnh ở `Authorization: Bearer`; `Idempotency-Key` dạng `auto:<mã luật>:<mã lượt chạy>` |
+
+### Khung — App Bridge v2 (07/12/2026, sau T2)
+Trang trong khung NextX (cài đặt, page, hộp thoại) dùng `@nextxai/app-bridge@2`. **Đo trên sandbox** bằng nút "Cài lời chào (app mẫu)" trong menu "…" của hồ sơ khách:
+
+| Kiểm | Kết quả |
+|---|---|
+| NextX mở hộp thoại | URL có `nx_bridge=2`, **không có vé** trên URL |
+| Trang khởi động ⇒ xin vé ⇒ tải lại kèm `x-nextx-session` | Trang hiện đủ (Network: `settings` 200 document ⇒ 200 fetch) |
+| Lưu bằng `nxApi` (vé ở `Authorization: Bearer`) | 200, thông báo của NextX "Đã lưu cài đặt"; thẻ ở hồ sơ hiện lời chào mới |
+
+Lưu ý khi chạy thử: `nextx app dev` chỉ chuyển thẻ và ⚡ qua đường hầm; trang trong khung do trình duyệt tải thẳng URL của bản khai. Thử trang thì deploy bản khai tạm trỏ đường hầm:
+```powershell
+node scripts/ban-khai-dev.mjs <app> https://<đường-hầm>.trycloudflare.com   # ghi .dev/<app>.nextx.app.json, phiên bản theo giờ
+nextx --sandbox app deploy .dev\<app>.nextx.app.json --client <client_id>
+```
 
 ### Luồng một lời gọi thẻ
 ```mermaid
@@ -73,7 +89,9 @@ apps/<app>/nextx.app.json     bản khai từng app
 src/core/                     khung dùng chung
   ticket.ts    kiểm vé ngữ cảnh
   nextx.ts     token theo công ty + client @nextxai/sdk; raw() cho đường ngoài openapi
-  app.ts       webhook vòng đời, route thẻ, route ⚡ chống trùng, cài đặt theo công ty
+  app.ts       webhook vòng đời, route thẻ, route ⚡ chống trùng, route trang + API trang, cài đặt theo công ty
+  bridge.ts    App Bridge v2: trang khởi động, hàm dùng chung trong trang (nxApi, nxToast, nxClose)
+  html.ts      khung HTML trang app (nạp bridge + bộ giao diện), esc()
   blocks.ts    khối thẻ; thẻ rỗng/lỗi; giới hạn kích thước
   idem.ts      chạy đúng một lần theo Idempotency-Key
   store.ts     sql.js · D1; xoá dữ liệu theo công ty
@@ -91,7 +109,7 @@ App `mau` chỉ để kiểm khung, không tính vào 10 app.
 Cần Node ≥ 20, `@nextxai/cli` (`npm i -g @nextxai/cli`), đã `nextx login --sandbox`.
 ```powershell
 npm ci
-npm run check                      # kiểm kiểu + 33 test
+npm run check                      # kiểm kiểu + 40 test
 Copy-Item .env.example .env        # điền khoá app; nhập bí mật bằng Read-Host -AsSecureString, không dán vào chat/log
 npm run dev                        # http://127.0.0.1:3000 ; /health liệt kê app có đủ khoá
 ```
@@ -106,7 +124,7 @@ Biến môi trường mỗi app: `<APP>_CLIENT_ID`, `<APP>_CLIENT_SECRET`, `<APP
 
 ## Thêm một app mới
 1. `apps/<app>/nextx.app.json` — bản khai (kiểm bằng test schema + `nextx app validate`).
-2. `src/apps/<app>/index.ts` — `AppDef` gồm `routes` (dùng `cardRoute`, `actionRoute`), `tables`, tuỳ chọn `onEvent`, `jobs`.
+2. `src/apps/<app>/index.ts` — `AppDef` gồm `routes` (dùng `cardRoute`, `actionRoute`, `pageRoute` + `pageApiRoute` cho trang trong khung), `tables`, tuỳ chọn `onEvent`, `jobs`. Có trang ⇒ bản khai thêm `embed: { origins, bridge: 2 }`.
 3. `db/<nn>_<app>.sql` — bảng có cột `workspace_id`.
 4. Đăng ký ở `src/apps/index.ts`; test trong `test/<app>.test.ts` (vé sai, chạy lại, hai công ty, xoá dữ liệu).
 

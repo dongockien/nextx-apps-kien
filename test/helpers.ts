@@ -86,5 +86,13 @@ const ajv = new Ajv2020({ allErrors: true, strict: false })
 const addFormats = ((formatsPlugin as unknown as { default?: typeof formatsPlugin }).default ?? formatsPlugin) as unknown as (a: Ajv2020) => void
 addFormats(ajv)
 /** Schema công khai tải ngày 07/12/2026 từ developers.nextx.vn/schema/{app,blocks}/v1.json. */
-export const validateManifest = ajv.compile(JSON.parse(readFileSync(join(__dirname, 'fixtures/app-v1.json'), 'utf8')))
+const appSchema = JSON.parse(readFileSync(join(__dirname, 'fixtures/app-v1.json'), 'utf8'))
+// Schema công khai (tải lại 07/12 chiều, không đổi) chưa có `embed.bridge` / `embed.capabilities` mà README gói
+// @nextxai/app-bridge 2.1.0 hướng dẫn khai — bổ sung đúng hai trường đó tới khi schema cập nhật (góp ý G-20).
+appSchema.properties.embed.properties.bridge = { enum: [1, 2] }
+appSchema.properties.embed.properties.capabilities = {
+  type: 'array', uniqueItems: true,
+  items: { enum: ['navigate', 'pick', 'composer', 'record.read', 'print'] },
+}
+export const validateManifest = ajv.compile(appSchema)
 export const validateCard = ajv.compile(JSON.parse(readFileSync(join(__dirname, 'fixtures/blocks-v1.json'), 'utf8')))
