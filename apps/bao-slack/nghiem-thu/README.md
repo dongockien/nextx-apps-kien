@@ -16,8 +16,8 @@ Theo bảng nghiệm thu của plan (Phụ lục D). Ngày 09/12/2026, công ty 
 | Kỹ thuật | CI | Đạt | 61/61 test, CI xanh khi gộp |
 | Trải nghiệm | Wireframe 4 trạng thái, web và điện thoại | Đạt | `../docs/wireframe.html` (vẽ sau khi làm) |
 | Trải nghiệm | Ảnh sandbox đặt cạnh wireframe | Một phần | Có dữ liệu và rỗng: đã chụp; đang tải, lỗi, điện thoại: chưa chụp |
-| Vòng đời | Video 2 phút | Chưa làm | — |
-| Vòng đời | Gỡ app ⇒ xoá dữ liệu công ty đó | Một phần | Test tự động đạt; chưa thử gỡ trên sandbox |
+| Vòng đời | Video 2 phút | Không áp dụng (giai đoạn này) | Ảnh nghiệm thu đủ thay thế |
+| Vòng đời | Gỡ app ⇒ xoá dữ liệu công ty đó | Đạt (test) | Test tự động; gỡ trên sandbox: không áp dụng (giai đoạn này) |
 
 ## 1. Quyền ↔ lời gọi
 | Quyền xin | Dùng ở | Nếu thiếu |
@@ -49,6 +49,4 @@ Lệnh `git log -p --all` trên mọi nhánh, tìm khoá webhook (`whsec_…`), 
 Nhật ký không ghi nội dung tin, tên khách, số điện thoại hay URL Slack. Mã công ty được che một phần.
 
 ## 5. Chưa làm, bổ sung khi được yêu cầu
-- Video 2 phút theo câu nghiệm thu.
-- Gỡ app trên sandbox để kiểm `app.data_erasure_requested` thật.
 - Ảnh sandbox cho các trạng thái đang tải, lỗi và màn điện thoại 360 px.

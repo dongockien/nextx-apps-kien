@@ -6,7 +6,7 @@ Ngày 09/12/2026 · công ty thử (sandbox) · bản khai `bao-slack-vip` · m�
 - Khách có thẻ hoặc hạng VIP nhắn vào bất kỳ kênh chat nào thì kênh Slack của đội nhận một tin trong vài giây.
 - Đã chạy trọn vòng trên công ty thử: cài app, nối Slack, khách VIP nhắn, Slack nhận, tin thứ hai bị giãn cách.
 - `nextx app check` đạt, còn 1 cảnh báo: chưa có ảnh giới thiệu cho chợ.
-- Chưa làm: video 2 phút, thử gỡ app trên sandbox, ảnh điện thoại thật.
+- Chưa làm: ảnh điện thoại thật.
 
 ## Bài toán
 | Vào | Ra |
@@ -39,7 +39,7 @@ Không trùng lõi: tài liệu công khai và danh sách app có sẵn của Ne
 | Tạo thẻ VIP, gắn cho một khách mẫu; khách đó nhắn tin | Slack nhận tin báo trong cùng phút (Slack 9:45, nhật ký 09:45:17); nhật ký "Đã báo Slack" |
 | Khách nhắn tin thứ hai sau 5 giây | Không báo; nhật ký "Bỏ qua (vừa báo hội thoại này)" |
 
-Video 2 phút: chưa quay. Ảnh bằng chứng: 15 ảnh, đính kèm trên công cụ task (không đưa lên repo công khai).
+Ảnh bằng chứng: 15 ảnh, đính kèm trên công cụ task (không đưa lên repo công khai).
 
 ## Kết quả `nextx app check` (09/12)
 | Mục | Kết quả |

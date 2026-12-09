@@ -83,7 +83,7 @@
   .huy.do { background:#3b1219; color:#fca5a5 } .huy.vang { background:#3a2a0a; color:#fcd34d }
 </style></head><body><div class="trang">
 <h1>Wireframe — App 04 · Đơn bán từ Google Sheet</h1>
-<p class="meta">09/12/2026 · <b>vẽ trước khi viết mã</b> (quy trình bước 2) · chuẩn giao diện 8 luật trong KINH-NGHIEM · thiết kế: <code>09-app04-thiet-ke.md</code> · bảng đối chiếu ảnh sandbox ở cuối (điền khi nghiệm thu)</p>
+<p class="meta">09/12/2026 · <b>vẽ trước khi viết mã</b> (quy trình bước 2) · chuẩn giao diện 8 luật trong KINH-NGHIEM · thiết kế: <code>09-app04-thiet-ke.md</code> · bảng đối chiếu ảnh sandbox ở cuối (điền 09/12 sau nghiệm thu)</p>
 <div class="chu-giai"><span><i class="mau" style="background:var(--nx-nen)"></i>Vỏ NextX (giữ nguyên)</span><span><i class="mau" style="outline:2px dashed var(--nhan)"></i>Phần app thêm</span><span><i class="mau" style="background:#0f1320"></i>Trang trong khung, bộ UI NextX (theo theme NextX)</span><span><i class="mau" style="background:#0f9d58"></i>Google Sheet của khách</span></div>
 
 <h2>Luồng</h2>
@@ -165,8 +165,13 @@
 </div></div></div></div>
 <p class="chu-thich">Bảng đổi thành danh sách thẻ; nút chính rộng hết màn, cao ≥ 44 px.</p></div>
 
-<h2>Đối chiếu ảnh sandbox (điền khi nghiệm thu)</h2>
+<h2>Đối chiếu ảnh sandbox (09/12/2026)</h2>
 <table><tr><th>Màn</th><th>Ảnh</th><th>Khớp?</th><th>Lệch / lý do</th></tr>
-<tr><td>W-02 Cài đặt</td><td></td><td></td><td></td></tr><tr><td>W-02 Kết quả kiểm</td><td></td><td></td><td></td></tr>
-<tr><td>W-03 Trang đồng bộ</td><td></td><td></td><td></td></tr><tr><td>W-05 Thẻ trên đơn</td><td></td><td></td><td></td></tr><tr><td>W-06 Điện thoại</td><td></td><td></td><td></td></tr></table>
+<tr><td>W-02 Cài đặt</td><td>14:52, 15:04 (01, 02)</td><td>Khớp</td><td>Nền sáng giữa NextX tối: bridge trả <code>theme: "light"</code> (G-32). Sau khi bật, thêm nút "Tạm dừng đồng bộ" và "Xem kết quả đồng bộ" — lối duy nhất tới trang kết quả vì <code>nav.sales</code> không hiện trong menu (D4)</td></tr>
+<tr><td>W-02 Kết quả kiểm</td><td>14:52 (01)</td><td>Khớp</td><td>"4 dòng · 3 Mã đơn · sẽ tạo 2 · lỗi 1 · Dòng 5: thiếu SĐT" đúng từng số</td></tr>
+<tr><td>W-03 Trang đồng bộ</td><td>14:59 (03)</td><td>Khớp</td><td>Thêm nút "Cài đặt" để quay lại hộp thoại; mã đơn NextX là link mở đơn (bridge <code>navigate</code>)</td></tr>
+<tr><td>W-04 Trạng thái rỗng / lỗi đọc / tạm dừng</td><td>Không chụp</td><td>Test</td><td>Ba trạng thái có test tự động; sandbox chỉ đi qua trạng thái có dữ liệu</td></tr>
+<tr><td>W-05 Thẻ trên đơn</td><td>15:06, 15:10 (05, 07)</td><td><b>Không hiện</b></td><td>Màn Đơn bán mở đơn trong danh sách, không có cột phải; menu "Thêm ▾" không có trang riêng ⇒ khe <code>sales.order.sidebar</code> không có chỗ hiện (G-33). Thông tin thay thế đã có trên đơn: Mã đơn web <code>gs:DH-002</code>, ghi chú "Tạo từ Google Sheet, dòng 3–4"</td></tr>
+<tr><td>W-06 Điện thoại 360 px</td><td>Chrome máy, khung 360 px</td><td>Khớp</td><td>Bảng thành danh sách thẻ có nhãn; nút rộng hết màn. Chưa thử điện thoại thật</td></tr></table>
+<p class="chu-thich">Số trong ngoặc = tên ảnh trong thư mục đính kèm T6 (không đưa lên repo công khai).</p>
 </div></body></html>
