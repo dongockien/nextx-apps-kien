@@ -69,6 +69,8 @@ nextx --sandbox app deploy .dev\<app>.nextx.app.json --client <client_id>
 ```
 
 ### App 03 — Báo Slack khi khách VIP nhắn tin (09/12/2026)
+Hồ sơ: [báo cáo bài](apps/bao-slack/docs/bao-cao.md) · [wireframe](apps/bao-slack/docs/wireframe.html) · [nghiệm thu](apps/bao-slack/nghiem-thu/README.md).
+
 Khách có thẻ (mặc định `VIP`) hoặc hạng VIP nhắn vào bất kỳ kênh chat nào ⇒ một tin vào kênh Slack của đội. Lõi NextX không có tích hợp Slack (đã tra tài liệu công khai trước khi làm).
 
 | Phần | Cách làm |

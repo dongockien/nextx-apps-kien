@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe — App 03 · Báo Slack khi khách VIP nhắn tin</title>
+<style>
+  :root { --nen:#fff; --chu:#1a1a1a; --mo:#5f6368; --vien:#d0d4d9; --nhan:#16a34a; --tim:#7c3aed; --do:#c62828;
+          --nx-nen:#05080d; --nx-the:#0e141b; --nx-vien:#232b35; --nx-chu:#e6e9ee; --nx-mo:#8b96a3; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--chu); background:var(--nen) }
+  .trang { max-width:1240px; margin:0 auto; padding:24px }
+  h1 { font-size:24px; margin:0 0 4px } h2 { font-size:19px; margin:32px 0 8px; border-bottom:1px solid var(--vien); padding-bottom:4px }
+  .meta { color:var(--mo); font-size:13px }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0 }
+  th,td { border:1px solid var(--vien); padding:6px 8px; text-align:left; vertical-align:top }
+  th { background:#f4f5f7 }
+  .chu-giai { display:flex; gap:20px; flex-wrap:wrap; font-size:13px; margin:8px 0 16px }
+  .chu-giai span { display:inline-flex; align-items:center; gap:6px }
+  .mau { width:28px; height:16px; display:inline-block; border-radius:3px }
+  .hinh { margin:20px 0 28px; break-inside:avoid }
+  .chu-thich { font-size:13px; color:var(--mo); margin-top:6px }
+  .chu-thich b { color:var(--chu) }
+  .hai-cot { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+  @media (max-width:900px){ .hai-cot { grid-template-columns:1fr } }
+
+  /* Vỏ NextX (giữ nguyên, không phải của app) */
+  .nx { background:var(--nx-nen); color:var(--nx-chu); border-radius:8px; overflow:hidden; font-size:13px; position:relative }
+  .nx-top { height:40px; display:flex; align-items:center; gap:16px; padding:0 14px; border-bottom:1px solid var(--nx-vien) }
+  .nx-logo { font-weight:700 } .nx-pill { background:#123a24; color:#7ee2a3; font-size:10px; padding:2px 6px; border-radius:4px }
+  .nx-menu span { color:var(--nx-mo); margin-right:14px }
+  .nx-than { padding:14px; min-height:120px }
+  .nx-ho-so { background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:12px; display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap }
+  .nx-nut { border:1px solid var(--nx-vien); border-radius:6px; padding:4px 10px; color:var(--nx-chu); white-space:nowrap }
+  .nx-nut.xanh { background:#16a34a; border-color:#16a34a }
+  .nx-menu-mo { position:absolute; background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:6px 0; width:260px; box-shadow:0 6px 20px #0008 }
+  .nx-menu-mo .muc { padding:6px 12px } .nx-menu-mo .phu { color:var(--nx-mo); font-size:12px }
+  .nx-menu-mo .tieu { padding:4px 12px; color:var(--nx-mo); font-size:12px }
+  .nx-phu { position:absolute; inset:40px 0 0 0; background:#0009 }
+  .nx-hop { position:relative; margin:18px auto; width:min(560px,92%); background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:10px; overflow:hidden }
+  .nx-hop-dau { padding:10px 14px; font-weight:600; display:flex; justify-content:space-between; border-bottom:1px solid var(--nx-vien) }
+
+  /* Phần của app (mới) */
+  .app { outline:2px dashed var(--nhan); outline-offset:-2px }
+  .nhung { background:#fff; color:#1a1a1a; padding:14px; position:relative;
+           background-image:repeating-linear-gradient(135deg,transparent 0 14px,rgba(124,58,237,.05) 14px 28px) }
+  .nhung h3 { margin:0 0 2px; font-size:15px } .nhung .mo { color:#5f6368; font-size:12px }
+  .nhung label { display:block; font-size:12px; margin:8px 0 3px; font-weight:600 }
+  .nhung .o { border:1px solid #c9ced6; border-radius:6px; padding:6px 8px; font-size:12px; background:#fff; color:#80868b }
+  .nhung .o.co { color:#1a1a1a }
+  .nhung .nut { display:inline-block; background:#10b981; color:#fff; border-radius:6px; padding:7px 12px; font-size:12px; font-weight:600; min-height:32px }
+  .nhung .nut.tat { opacity:.45 }
+  .nhung .loi { color:var(--do); font-size:12px }
+  .nhung table { font-size:12px } .nhung th { background:#f1f3f4 }
+  .so { display:inline-flex; width:18px; height:18px; border-radius:50%; background:var(--do); color:#fff; font-size:11px; align-items:center; justify-content:center; font-weight:700; margin-right:4px }
+
+  .dien-thoai { width:360px; border:8px solid #222; border-radius:22px; overflow:hidden; margin:0 auto }
+  .dien-thoai .nx-hop { width:100%; margin:0; border-radius:0 }
+
+  .slack { background:#fff; border:1px solid var(--vien); border-radius:8px; padding:12px 16px; font-size:14px }
+  .slack .ten { font-weight:700 } .slack .app-nhan { font-size:10px; background:#eee; padding:1px 4px; border-radius:3px; margin:0 4px }
+  .slack .trich { border-left:4px solid #ddd; padding-left:8px; color:#333; margin-top:2px }
+
+  @media print { .hinh { break-before:page } .nx,.nhung { -webkit-print-color-adjust:exact; print-color-adjust:exact } }
+</style>
+</head>
+<body>
+<div class="trang">
+<h1>Wireframe — App 03 · Báo Slack khi khách VIP nhắn tin</h1>
+<p class="meta">Chỗ cắm: hành động <code>crm.contact.more</code> mở hộp thoại cài đặt (App Bridge v2) · tin Slack do app gửi · vẽ ngày 09/12/2026, sau khi app đã chạy trên công ty thử; đối chiếu với ảnh sandbox ở bảng cuối.</p>
+
+<div class="chu-giai">
+  <span><i class="mau" style="background:#05080d"></i> Giao diện NextX, giữ nguyên</span>
+  <span><i class="mau" style="outline:2px dashed #16a34a;outline-offset:-2px;background:#fff"></i> Phần app thêm (viền đứt xanh)</span>
+  <span><i class="mau" style="background-image:repeating-linear-gradient(135deg,#fff 0 5px,rgba(124,58,237,.25) 5px 10px)"></i> Trang của app trong khung (iframe)</span>
+  <span><i class="so">1</i> Lỗi / điểm cần lưu ý</span>
+</div>
+
+<h2>Luồng dùng</h2>
+<table>
+<tr><th>#</th><th>Người dùng làm</th><th>Thấy</th><th>Hình</th></tr>
+<tr><td>1</td><td>Mở hồ sơ một khách trong NextX AI CRM, bấm "…"</td><td>Mục Ứng dụng có "Cài báo Slack khách VIP"</td><td>W-01</td></tr>
+<tr><td>2</td><td>Bấm mục đó lần đầu</td><td>Hộp thoại "Đang mở…" rồi biểu mẫu chưa nối Slack</td><td>W-02, W-03</td></tr>
+<tr><td>3</td><td>Dán URL Incoming Webhook, Lưu, Gửi tin thử</td><td>Ô URL xoá trắng, nhãn "đang nối: …4 ký tự cuối"; Slack nhận tin thử</td><td>W-04, W-07</td></tr>
+<tr><td>4</td><td>Khách có thẻ hoặc hạng VIP nhắn vào kênh chat bất kỳ</td><td>Kênh Slack nhận một tin; nhật ký thêm dòng</td><td>W-07, W-04</td></tr>
+<tr><td>5</td><td>URL sai hoặc Slack đã xoá webhook</td><td>Câu lỗi dưới nút; nhật ký "Lỗi: URL Slack không còn dùng được"</td><td>W-05</td></tr>
+</table>
+
+<h2>Web</h2>
+
+<div class="hinh">
+<div class="nx" style="height:250px">
+  <div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-pill">NEXTX AI CRM</span><span class="nx-menu"><span>Hôm nay</span><span>Khách hàng</span><span>Bán hàng</span><span>Tin nhắn</span></span></div>
+  <div class="nx-than">
+    <div class="nx-ho-so">
+      <div style="min-width:180px"><b>Khách mẫu</b> <span class="nx-pill">Active</span><div style="color:var(--nx-mo);font-size:12px">Standard · Khách hàng</div></div>
+      <span class="nx-nut">Lịch hẹn</span><span class="nx-nut">Task</span><span class="nx-nut xanh">Lên đơn</span><span class="nx-nut">⚙ …</span>
+    </div>
+  </div>
+  <div class="nx-menu-mo" style="left:330px;top:100px">
+    <div class="tieu">Ứng dụng</div>
+    <div class="muc app">Cài báo Slack khách VIP<div class="phu">Báo Slack khách VIP</div></div>
+    <div class="muc">Ứng dụng khác của công ty<div class="phu">…</div></div>
+  </div>
+</div>
+<p class="chu-thich"><b>W-01 · Lối vào</b> · NextX AI CRM › hồ sơ khách › nút "…" › Ứng dụng · bản khai: <code>extensions[].type = action</code>, <code>surface = crm.contact.more</code>, <code>opens.kind = modal</code>. <span class="so">1</span> Trang <code>settings.app</code> cũng khai, nhưng khi app ở Development mode NextX chưa có lối mở, nên lối chính khi thử là nút này.</p>
+</div>
+
+<div class="hai-cot">
+<div class="hinh">
+<div class="nx" style="height:300px">
+  <div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-pill">NEXTX AI CRM</span></div>
+  <div class="nx-phu"></div>
+  <div class="nx-hop"><div class="nx-hop-dau">Cài báo Slack khách VIP <span>✕</span></div>
+    <div class="nhung app" style="height:190px"><p class="mo">Đang mở…</p></div>
+  </div>
+</div>
+<p class="chu-thich"><b>W-02 · Đang tải</b> · lần đầu mở khung không có vé ⇒ trang khởi động xin vé qua bridge rồi tải lại. Lỗi xin vé ⇒ "Không mở được trang ứng dụng — đóng lại rồi mở lại từ NextX."</p>
+</div>
+
+<div class="hinh">
+<div class="nx" style="height:300px">
+  <div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-pill">NEXTX AI CRM</span></div>
+  <div class="nx-phu"></div>
+  <div class="nx-hop"><div class="nx-hop-dau">Cài báo Slack khách VIP <span>✕</span></div>
+    <div class="nhung app">
+      <h3>Báo Slack khi khách VIP nhắn tin</h3>
+      <label>URL Incoming Webhook của Slack</label><div class="o">https://hooks.slack.com/services/…</div>
+      <label>Thẻ khách coi là VIP</label><div class="o co">VIP</div>
+      <p style="margin:10px 0 4px"><span class="nut">Lưu</span> <span class="nut tat">Gửi tin thử</span></p>
+      <label>10 lượt gần nhất</label><p class="mo" style="margin:0">Chưa có tin nhắn nào.</p>
+    </div>
+  </div>
+</div>
+<p class="chu-thich"><b>W-03 · Rỗng, chưa nối Slack</b> · việc nên làm: dán URL rồi Lưu; "Gửi tin thử" tắt tới khi có URL. Mặc định: thẻ <code>VIP</code>, giãn cách 10 phút, kèm nội dung.</p>
+</div>
+</div>
+
+<div class="hinh">
+<div class="nx" style="height:470px">
+  <div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-pill">NEXTX AI CRM</span><span style="margin-left:auto;background:#123a24;color:#7ee2a3;padding:4px 10px;border-radius:6px">✓ Đã lưu cài đặt</span></div>
+  <div class="nx-phu"></div>
+  <div class="nx-hop" style="width:min(720px,94%)"><div class="nx-hop-dau">Cài báo Slack khách VIP <span>✕</span></div>
+    <div class="nhung app">
+      <h3>Báo Slack khi khách VIP nhắn tin</h3>
+      <p class="mo" style="margin:0">Khách có thẻ hoặc hạng VIP nhắn vào bất kỳ kênh chat nào ⇒ một tin vào kênh Slack của bạn.</p>
+      <label>URL Incoming Webhook của Slack <span class="mo">(đang nối: …CfxR; để trống nếu giữ nguyên)</span></label><div class="o">https://hooks.slack.com/services/…</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label>Thẻ khách coi là VIP (phẩy ngăn cách)</label><div class="o co">VIP</div></div>
+        <div><label>Hạng khách coi là VIP (tuỳ chọn)</label><div class="o">&nbsp;</div></div>
+      </div>
+      <label>Giãn cách giữa hai lần báo cùng một hội thoại (phút, 0 = báo mọi tin)</label><div class="o co" style="width:120px">10</div>
+      <p style="margin:8px 0;font-size:12px">☑ Kèm nội dung tin (tối đa 300 ký tự)</p>
+      <p style="margin:6px 0"><span class="nut">Lưu</span> <span class="nut">Gửi tin thử</span> <span class="mo">Đã gửi — xem kênh Slack</span></p>
+      <label style="margin-top:14px">10 lượt gần nhất</label>
+      <table><tr><th>Lúc</th><th>Kết quả</th></tr>
+        <tr><td>09/12/2026 09:45</td><td>Bỏ qua (vừa báo hội thoại này)</td></tr>
+        <tr><td>09/12/2026 09:45</td><td>Đã báo Slack</td></tr></table>
+    </div>
+  </div>
+</div>
+<p class="chu-thich"><b>W-04 · Có dữ liệu</b> · URL lưu mã hoá AES-GCM, chỉ hiện 4 ký tự cuối · thông báo góc là <code>nxToast</code> của NextX · nhật ký chỉ có thời điểm và kết quả, không lưu nội dung tin. Các kết quả: Đã báo Slack · Không phải VIP · Bỏ qua (vừa báo hội thoại này) · Chưa nối Slack · Lỗi: URL Slack không còn dùng được.</p>
+</div>
+
+<div class="hinh">
+<div class="nx" style="height:330px">
+  <div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-pill">NEXTX AI CRM</span></div>
+  <div class="nx-phu"></div>
+  <div class="nx-hop" style="width:min(720px,94%)"><div class="nx-hop-dau">Cài báo Slack khách VIP <span>✕</span></div>
+    <div class="nhung app">
+      <label>URL Incoming Webhook của Slack</label><div class="o co">https://hooks.slack.com/servic</div>
+      <p style="margin:8px 0"><span class="nut">Lưu</span> <span class="nut">Gửi tin thử</span> <span class="loi"><span class="so">1</span>URL phải có dạng https://hooks.slack.com/services/…</span></p>
+      <p style="margin:8px 0"><span class="loi"><span class="so">2</span>Slack từ chối URL này (đã xoá hoặc sai) — tạo lại Incoming Webhook</span></p>
+      <p style="margin:8px 0"><span class="loi"><span class="so">3</span>Slack đang không phản hồi — thử lại sau ít phút</span></p>
+      <table><tr><th>Lúc</th><th>Kết quả</th></tr><tr><td>09/12/2026 10:02</td><td>Lỗi: URL Slack không còn dùng được</td></tr></table>
+    </div>
+  </div>
+</div>
+<p class="chu-thich"><b>W-05 · Lỗi</b> · <span class="so">1</span> lưu URL sai dạng ⇒ 422, giữ cài đặt cũ · <span class="so">2</span> gửi thử, Slack trả 4xx · <span class="so">3</span> Slack 429/5xx/mạng; với tin thật app trả 503 để NextX giao lại · dòng nhật ký: tin thật gặp URL hỏng, không giao lại. Lỗi khác khi lưu: giãn cách ngoài 0–1440; không có thẻ lẫn hạng VIP.</p>
+</div>
+
+<h2>Điện thoại (360 px)</h2>
+<div class="hinh">
+<div class="dien-thoai">
+  <div class="nx" style="border-radius:0">
+    <div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-pill">CRM</span></div>
+    <div class="nx-hop"><div class="nx-hop-dau">Cài báo Slack khách VIP <span>✕</span></div>
+      <div class="nhung app">
+        <h3>Báo Slack khi khách VIP nhắn tin</h3>
+        <label>URL Slack <span class="mo">(đang nối: …CfxR)</span></label><div class="o">https://hooks.slack.com/…</div>
+        <label>Thẻ VIP</label><div class="o co">VIP</div>
+        <label>Hạng VIP</label><div class="o">&nbsp;</div>
+        <label>Giãn cách (phút)</label><div class="o co">10</div>
+        <p style="margin:8px 0;font-size:12px">☑ Kèm nội dung tin</p>
+        <p style="margin:6px 0;display:flex;gap:8px"><span class="nut" style="flex:1;text-align:center;min-height:44px;line-height:30px">Lưu</span><span class="nut" style="flex:1;text-align:center;min-height:44px;line-height:30px">Gửi tin thử</span></p>
+        <label>10 lượt gần nhất</label>
+        <table><tr><th>Lúc</th><th>Kết quả</th></tr><tr><td>09:45</td><td>Đã báo Slack</td></tr></table>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="chu-thich" style="text-align:center"><b>W-06 · Có dữ liệu, điện thoại</b> · các ô xếp một cột, hai nút chia đôi hàng, cao 44 px. Đã kiểm: trang dùng <code>width=device-width</code>, ô rộng 100 %; chưa chụp trên máy thật.</p>
+</div>
+
+<h2>Tin Slack</h2>
+<div class="hinh">
+<div class="slack">
+  <div><span class="ten">NextX VIP</span><span class="app-nhan">APP</span><span style="color:#888;font-size:12px">9:35</span></div>
+  <div>✅ Tin thử từ app "Báo Slack khách VIP" trên NextX — kênh này sẽ nhận báo khi khách VIP nhắn tin.</div>
+  <div style="margin-top:10px"><span class="ten">NextX VIP</span><span class="app-nhan">APP</span><span style="color:#888;font-size:12px">9:45</span></div>
+  <div>⭐ Khách VIP <b>{tên khách}</b> vừa nhắn qua <b>{tên kênh chat}</b> lúc {dd/mm/yyyy hh:mm}</div>
+  <div class="trich">{nội dung tin, tối đa 300 ký tự; bỏ dòng này khi tắt "Kèm nội dung"}</div>
+</div>
+<p class="chu-thich"><b>W-07 · Tin trong kênh Slack</b> · Incoming Webhook, hết giờ 5 giây · ký tự <code>&amp; &lt; &gt;</code> được thoát để tên hoặc nội dung khách không chèn được định dạng Slack.</p>
+</div>
+
+<h2>Đối chiếu với ảnh trên công ty thử (09/12/2026)</h2>
+<table>
+<tr><th>Hình</th><th>Mong đợi</th><th>Thấy trên sandbox</th><th>Khớp?</th></tr>
+<tr><td>W-01</td><td>Mục "Cài báo Slack khách VIP" trong "…" › Ứng dụng</td><td>Có, đứng cùng mục của app khác</td><td>Khớp</td></tr>
+<tr><td>W-03</td><td>Biểu mẫu mặc định, Gửi tin thử tắt</td><td>Đúng; thẻ VIP, giãn cách 10, kèm nội dung</td><td>Khớp</td></tr>
+<tr><td>W-04</td><td>Lưu ⇒ toast NextX, 4 ký tự cuối; nhật ký 2 dòng</td><td>"Đã lưu cài đặt"; "đang nối: …CfxR"; Đã báo Slack + Bỏ qua</td><td>Khớp</td></tr>
+<tr><td>W-07</td><td>Tin thử và tin khách VIP có tên, kênh, nội dung</td><td>Cả hai tin hiện trong kênh thử; tin thứ hai cùng hội thoại không hiện</td><td>Khớp</td></tr>
+<tr><td>W-02, W-05, W-06</td><td>Đang tải, lỗi, điện thoại</td><td>Chưa chụp trên sandbox; lỗi đã kiểm bằng test tự động</td><td>Chưa kiểm bằng ảnh</td></tr>
+</table>
+</div>
+</body>
+</html>
