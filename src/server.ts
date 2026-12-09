@@ -12,7 +12,7 @@ export interface BuildOptions {
   db: Db
   /** Thay JWKS (test). Mặc định JWKS của môi trường NEXTX_API_URL. */
   keys?: TicketKeys
-  /** Thay fetch tới NextX (test). */
+  /** Thay fetch tới NextX và dịch vụ ngoài (test). */
   fetchImpl?: typeof fetch
   log?: Logger
   apps?: AppDef[]
@@ -35,7 +35,7 @@ export function buildServer(o: BuildOptions) {
       log('warn', 'bỏ qua app chưa có khoá', { app: def.name })
       continue
     }
-    const deps: AppDeps = { app: def.name, db: o.db, client: new NextxClient(cfg.apiUrl, creds, o.fetchImpl), creds, keys, cfg, log }
+    const deps: AppDeps = { app: def.name, db: o.db, client: new NextxClient(cfg.apiUrl, creds, o.fetchImpl), creds, keys, cfg, log, http: o.fetchImpl ?? ((...a) => fetch(...a)) }
     mountLifecycle(r, def, deps)
     def.routes(r, deps)
     enabled.push({ def, deps })

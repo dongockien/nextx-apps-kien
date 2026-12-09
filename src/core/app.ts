@@ -20,6 +20,8 @@ export interface AppDeps {
   keys: TicketKeys
   cfg: Config
   log: Logger
+  /** fetch ra dịch vụ ngoài của khách (Slack, Jira…). Test thay bằng bản giả. */
+  http: typeof fetch
 }
 
 /** Khai báo một app. Mỗi app một thư mục `apps/<name>/nextx.app.json` + `src/apps/<name>/`. */

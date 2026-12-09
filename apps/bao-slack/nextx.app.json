@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developers.nextx.vn/schema/app/v1.json",
+  "app": "bao-slack-vip",
+  "version": "0.1.0",
+  "type": "private",
+  "pricing": { "model": "free" },
+  "name": { "vi": "Báo Slack khách VIP", "en": "VIP Slack alerts" },
+  "tagline": { "vi": "Khách VIP nhắn tin ở bất kỳ kênh chat nào ⇒ kênh Slack của đội nhận báo ngay", "en": "Alert your Slack channel when a VIP customer messages you" },
+  "dataNotes": [
+    { "vi": "Lưu URL Slack (mã hoá) và kết quả từng lượt báo; không lưu nội dung tin nhắn", "en": "Stores the Slack URL (encrypted) and per-message results; never stores message text" }
+  ],
+  "auth": { "scopes": ["crm.contacts.view", "comm.conversations.handle"] },
+  "webhooks": { "url": "https://apps-kien.example.com/bs/webhooks", "events": ["message.received"] },
+  "extensions": [
+    {
+      "type": "page",
+      "surface": "settings.app",
+      "title": { "vi": "Báo Slack khách VIP", "en": "VIP Slack alerts" },
+      "url": "https://apps-kien.example.com/bs/settings"
+    },
+    {
+      "type": "action",
+      "surface": "crm.contact.more",
+      "label": { "vi": "Cài báo Slack khách VIP", "en": "VIP Slack alert settings" },
+      "opens": { "kind": "modal", "url": "https://apps-kien.example.com/bs/settings", "size": "md" }
+    }
+  ],
+  "settings": { "url": "https://apps-kien.example.com/bs/settings" },
+  "embed": { "origins": ["https://apps-kien.example.com"], "bridge": 2 },
+  "support": { "email": "support@example.com", "privacy": "https://apps-kien.example.com/privacy" }
+}

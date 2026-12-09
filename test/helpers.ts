@@ -45,8 +45,20 @@ export function signedWebhook(body: object, secret = WH_SECRET) {
   return { raw, headers: { 'content-type': 'application/json', 'webhook-id': id, 'webhook-timestamp': String(ts), 'webhook-signature': signWebhook(secret, id, ts, raw) } }
 }
 
-/** fetch giả lập NextX: cấp token theo công ty, trả hồ sơ khách. Ghi lại mọi lời gọi. */
-export function fakeNextx(opts: { contactName?: string; failContacts?: boolean } = {}) {
+export interface FakeOpts {
+  contactName?: string
+  failContacts?: boolean
+  /** Thẻ / hạng của khách trả về (App 03). */
+  contactTags?: string[]
+  contactTier?: string | null
+  /** 404 khi đọc khách. */
+  missingContact?: boolean
+  /** Mã HTTP Slack trả về; 'neterr' = lỗi mạng. Mặc định 200. */
+  slackStatus?: number | 'neterr'
+}
+
+/** fetch giả lập NextX + Slack: cấp token theo công ty, trả hồ sơ khách, nhận tin Slack. Ghi lại mọi lời gọi. */
+export function fakeNextx(opts: FakeOpts = {}) {
   const calls: { url: string; init?: RequestInit }[] = []
   let n = 0
   const f: typeof fetch = async (input, init) => {
@@ -59,25 +71,40 @@ export function fakeNextx(opts: { contactName?: string; failContacts?: boolean }
     }
     if (url.includes('/api/v1/crm/contacts/')) {
       if (opts.failContacts) return new Response('boom', { status: 500 })
-      return Response.json({ id: CONTACT, fullName: opts.contactName ?? 'Nguyễn Văn A' })
+      if (opts.missingContact) return Response.json({ title: 'Not Found', status: 404 }, { status: 404 })
+      return Response.json({
+        id: CONTACT, fullName: opts.contactName ?? 'Nguyễn Văn A', tier: opts.contactTier ?? null,
+        tags: (opts.contactTags ?? []).map((name, i) => ({ id: `tag-${i}`, name, color: null })),
+      })
+    }
+    if (url.startsWith('https://hooks.slack.com/')) {
+      if (opts.slackStatus === 'neterr') throw new TypeError('fetch failed')
+      return new Response(opts.slackStatus && opts.slackStatus !== 200 ? 'no' : 'ok', { status: opts.slackStatus ?? 200 })
     }
     return new Response('not found', { status: 404 })
   }
   return { fetch: f, calls }
 }
 
-export function envFor(app = 'mau') {
-  const p = app.toUpperCase().replace(/-/g, '_')
-  return { NEXTX_API_URL: API, PUBLIC_URL: 'https://apps-kien.example.com', [`${p}_CLIENT_ID`]: CLIENT_ID, [`${p}_CLIENT_SECRET`]: 'sec', [`${p}_WEBHOOK_SECRET`]: WH_SECRET }
+/** Khoá mã hoá dữ liệu khách dùng trong test (32 byte). */
+export const DATA_KEY = Buffer.alloc(32, 7).toString('base64')
+
+export function envFor(...apps: string[]) {
+  const env: Record<string, string> = { NEXTX_API_URL: API, PUBLIC_URL: 'https://apps-kien.example.com', APP_DATA_KEY: DATA_KEY }
+  for (const app of apps.length ? apps : ['mau', 'bao-slack']) {
+    const p = app.toUpperCase().replace(/-/g, '_')
+    Object.assign(env, { [`${p}_CLIENT_ID`]: CLIENT_ID, [`${p}_CLIENT_SECRET`]: 'sec', [`${p}_WEBHOOK_SECRET`]: WH_SECRET })
+  }
+  return env
 }
 
-export async function testServer(o: { apps?: AppDef[]; contactName?: string; failContacts?: boolean } = {}) {
+export async function testServer(o: { apps?: AppDef[]; env?: Record<string, string> } & FakeOpts = {}) {
   const kit = await ticketKit()
   const db = await freshDb()
   const nx = fakeNextx(o)
   const lines: string[] = []
   const { logger } = await import('../src/core/log.js')
-  const s = buildServer({ env: envFor(), db, keys: kit.keys, fetchImpl: nx.fetch, apps: o.apps, log: logger({}, (l) => lines.push(l)) })
+  const s = buildServer({ env: o.env ?? envFor(), db, keys: kit.keys, fetchImpl: nx.fetch, apps: o.apps, log: logger({}, (l) => lines.push(l)) })
   return { ...s, kit, db, nx, lines }
 }
 
