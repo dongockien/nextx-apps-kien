@@ -11,6 +11,13 @@ export interface Config {
   apiUrl: string
   publicUrl: string
   dataKey: string | null
+  /** Tài khoản dịch vụ Google của nhà phát triển app (App 04 đọc Sheet khách chia sẻ). Null = chưa cấu hình. */
+  googleSa: GoogleSa | null
+}
+
+export interface GoogleSa {
+  email: string
+  privateKey: string
 }
 
 /** Mặc định là SANDBOX — prod chỉ khi đặt NEXTX_API_URL rõ ràng. */
@@ -22,6 +29,7 @@ export function loadConfig(env: Env): Config {
     apiUrl: (env.NEXTX_API_URL || SANDBOX_API).replace(/\/$/, ''),
     publicUrl: (env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, ''),
     dataKey: base64Length(dataKey) === 32 ? dataKey : null,
+    googleSa: googleSaOf(env.GSHEET_SA_JSON),
   }
 }
 
@@ -36,6 +44,17 @@ export function credentialsOf(app: string, env: Env): AppCredentials | null {
   const webhookSecret = env[`${p}_WEBHOOK_SECRET`]
   if (!clientId || !clientSecret || !webhookSecret) return null
   return { clientId, clientSecret, webhookSecret }
+}
+
+/** Nội dung tệp khoá JSON của tài khoản dịch vụ (Worker: secret GSHEET_SA_JSON; Node: node.ts đọc từ GSHEET_SA_FILE). */
+function googleSaOf(raw: string | undefined): GoogleSa | null {
+  if (!raw) return null
+  try {
+    const j = JSON.parse(raw) as { type?: string; client_email?: string; private_key?: string }
+    return j.type === 'service_account' && j.client_email && j.private_key ? { email: j.client_email, privateKey: j.private_key } : null
+  } catch {
+    return null
+  }
 }
 
 function base64Length(s: string): number {

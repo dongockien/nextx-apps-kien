@@ -253,7 +253,7 @@ export function pageRoute(d: AppDeps, render: (req: PageRequest) => Promise<stri
     }
     try {
       const html = await render({ c, ticket })
-      d.log('info', 'trang', { app: d.app, ws: ticket.ws, path: c.req.path, via: c.req.header(SESSION_HEADER) ? 'bridge2' : c.req.query('nx_ticket') ? 'bridge1' : 'bearer' })
+      d.log('info', 'trang', { app: d.app, ws: ticket.ws, path: c.req.path, via: c.req.header(SESSION_HEADER) ? 'bridge2' : c.req.query('nx_ticket') ? 'bridge1' : 'bearer', theme: (c.req.header('x-nx-theme') ?? '').replace(/[^a-z]/gi, '').slice(0, 12) })
       return c.html(html, 200, NO_STORE)
     } catch (e) {
       d.log('error', 'trang lỗi', { app: d.app, ws: ticket.ws, err: (e as Error).message })

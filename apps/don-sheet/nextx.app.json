@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developers.nextx.vn/schema/app/v1.json",
+  "app": "don-sheet",
+  "version": "0.3.0",
+  "type": "private",
+  "pricing": { "model": "free" },
+  "name": { "vi": "Đơn từ Google Sheet", "en": "Orders from Google Sheets" },
+  "tagline": { "vi": "Gõ đơn vào Google Sheet, NextX tự tạo đơn bán trong vài phút", "en": "Type orders into a Google Sheet and NextX creates sales orders within minutes" },
+  "dataNotes": [
+    { "vi": "Lưu link Sheet, tên tab và mã đơn đã xử lý kèm số dòng, lỗi; không lưu tên, SĐT, địa chỉ khách", "en": "Stores the sheet link, tab and processed order codes with row errors; never customer names, phones or addresses" }
+  ],
+  "auth": { "scopes": ["sales.orders.create", "sales.orders.view", "sales.products.view"] },
+  "webhooks": { "url": "https://apps-kien.example.com/gs/webhooks", "events": [] },
+  "extensions": [
+    {
+      "type": "card",
+      "surface": "sales.order.sidebar",
+      "title": { "vi": "Đơn từ Google Sheet", "en": "Order from Google Sheets" },
+      "fetch": "https://apps-kien.example.com/gs/cards/order",
+      "mobile": true
+    },
+    {
+      "type": "page",
+      "surface": "nav.sales",
+      "title": { "vi": "Đơn từ Google Sheet", "en": "Orders from Google Sheets" },
+      "url": "https://apps-kien.example.com/gs/trang"
+    },
+    {
+      "type": "page",
+      "surface": "settings.app",
+      "title": { "vi": "Đơn từ Google Sheet", "en": "Orders from Google Sheets" },
+      "url": "https://apps-kien.example.com/gs/settings"
+    },
+    {
+      "type": "action",
+      "surface": "crm.contact.more",
+      "label": { "vi": "Cài Đơn từ Google Sheet", "en": "Google Sheets order settings" },
+      "opens": { "kind": "modal", "url": "https://apps-kien.example.com/gs/settings", "size": "lg" }
+    }
+  ],
+  "settings": { "url": "https://apps-kien.example.com/gs/settings" },
+  "embed": { "origins": ["https://apps-kien.example.com"], "bridge": 2, "capabilities": ["navigate"] },
+  "support": { "email": "support@example.com", "privacy": "https://apps-kien.example.com/privacy" }
+}

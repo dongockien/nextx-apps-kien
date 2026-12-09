@@ -24,7 +24,10 @@ export const BOOT_HTML = `<!doctype html><html lang="vi"><head><meta charset="ut
     if (!window.NextX) throw new Error('sdk')
     var nx = await NextX.createApp()
     var token = await nx.getSessionToken()
-    var r = await fetch(location.href, { headers: { '${SESSION_HEADER}': token }, credentials: 'omit', cache: 'no-store' })
+    // Đo theme NextX báo qua context (chỉ một từ, vd dark/light/system) để máy chủ ghi log — hộp thoại hiện sáng giữa NextX tối (09/12).
+    var th = 'none'
+    try { th = String((await nx.context()).theme || 'none').replace(/[^a-z]/gi, '').slice(0, 12) } catch (e) {}
+    var r = await fetch(location.href, { headers: { '${SESSION_HEADER}': token, 'x-nx-theme': th }, credentials: 'omit', cache: 'no-store' })
     var html = await r.text()
     document.open(); document.write(html); document.close()
   } catch (e) {
@@ -70,4 +73,6 @@ export const CLIENT_HELPERS = `(function () {
   }
   window.nxToast = function (text, tone) { nxApp.then(function (a) { if (a) a.toast.show(text, { tone: tone || 'success' }) }) }
   window.nxClose = function () { nxApp.then(function (a) { if (a) a.close() }) }
+  /** Mở hồ sơ trong NextX (cần embed.capabilities có "navigate"); không bridge ⇒ trả false để trang tự xử lý. */
+  window.nxOpenRecord = function (type, id) { return nxApp.then(function (a) { if (!a) return false; return a.openRecord({ type: type, id: id }).then(function () { return true }, function () { return false }) }) }
 })()`

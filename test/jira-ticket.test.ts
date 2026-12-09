@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { adf, chuanSite, goiY, jiraTicket, kyVe } from '../src/apps/jira-ticket/index.js'
-import { CONTACT, USER, envFor, testServer, validateCard, validateManifest, WS_A, WS_B } from './helpers.js'
+import { CONTACT, USER, envFor, kiemScript, testServer, validateCard, validateManifest, WS_A, WS_B } from './helpers.js'
 import { readFileSync } from 'node:fs'
 
 const SITE = 'https://cty-thu.atlassian.net'
@@ -228,5 +228,18 @@ describe('App 10 — tạo ticket', () => {
     await caiDat(s)
     expect((await tao(s, { tieuDe: '   ' })).status).toBe(422)
     expect((await tao(s, { tieuDe: 'x'.repeat(201) })).status).toBe(422)
+  })
+})
+
+describe('App 10 — trang trong khung', () => {
+  it('trang cài đặt (trước/sau khi nối) và hộp thoại tạo ticket: JS không lỗi cú pháp', async () => {
+    const s = await moMay()
+    const mo = async (path: string) => (await s.app.request(path, { headers: { 'x-nextx-session': await ve(s) } })).text()
+    kiemScript(await mo('/jt/settings'))
+    await caiDat(s)
+    kiemScript(await mo('/jt/settings'))
+    const html = await (await s.app.request(`/jt/tao/${await kyVe('sec', { ws: WS_A, uid: USER, conv: CONV })}`)).text()
+    expect(html).toContain('Tạo ticket')
+    kiemScript(html)
   })
 })

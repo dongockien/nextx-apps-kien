@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { laVip, chuanHoa, tinSlack } from '../src/apps/bao-slack/index.js'
-import { CONTACT, signedWebhook, testServer, WS_A, WS_B, type FakeOpts } from './helpers.js'
+import { baoSlack, laVip, chuanHoa, tinSlack } from '../src/apps/bao-slack/index.js'
+import { CONTACT, envFor, kiemScript, signedWebhook, testServer, WS_A, WS_B, type FakeOpts } from './helpers.js'
 
 type S = Awaited<ReturnType<typeof testServer>>
 const SLACK = 'https://hooks.slack.com/services/T000/B000/abcdEFGH1234'
@@ -219,5 +219,12 @@ describe('App 03 — webhook message.received', () => {
     expect((await nhatKy(s)).map((x) => x.workspace_id)).toEqual([WS_B])
     expect(await s.db.all(`SELECT * FROM bao_slack_hoi_thoai WHERE workspace_id = ?`, [WS_A])).toHaveLength(0)
     expect(await s.db.all(`SELECT * FROM installs WHERE app = 'bao-slack' AND workspace_id = ?`, [WS_A])).toHaveLength(0)
+  })
+})
+
+describe('App 03 — trang trong khung', () => {
+  it('trang cài đặt: JS không lỗi cú pháp', async () => {
+    const s = await testServer({ apps: [baoSlack], env: envFor('bao-slack') })
+    kiemScript(await (await s.app.request('/bs/settings', { headers: { 'x-nextx-session': await s.kit.sign({ surface: 'settings.app' }) } })).text())
   })
 })
