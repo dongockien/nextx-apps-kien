@@ -1,3 +1,4 @@
+import { expect } from 'vitest'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import formatsPlugin from 'ajv-formats'
 import { exportJWK, generateKeyPair, SignJWT, createLocalJWKSet, type JWK, type KeyLike } from 'jose'
@@ -129,3 +130,11 @@ appSchema.properties.embed.properties.capabilities = {
 }
 export const validateManifest = ajv.compile(appSchema)
 export const validateCard = ajv.compile(JSON.parse(readFileSync(join(__dirname, 'fixtures/blocks-v1.json'), 'utf8')))
+
+/** Mọi <script> nội tuyến của trang phải parse được (lỗi cú pháp làm chết cả trang mà test route không thấy — 09/12). */
+export function kiemScript(html: string) {
+  const ds = [...html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!)
+  expect(ds.length).toBeGreaterThan(0)
+  for (const js of ds) expect(() => new Function(js), js.slice(0, 200)).not.toThrow()
+}
+

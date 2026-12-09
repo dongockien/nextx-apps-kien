@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe — App 04 · Đơn bán từ Google Sheet</title><style>
+  :root { --nen:#fff; --chu:#1a1a1a; --mo:#5f6368; --vien:#d0d4d9; --nhan:#16a34a; --tim:#7c3aed; --do:#c62828;
+          --nx-nen:#05080d; --nx-the:#0e141b; --nx-vien:#232b35; --nx-chu:#e6e9ee; --nx-mo:#8b96a3; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--chu); background:var(--nen) }
+  .trang { max-width:1240px; margin:0 auto; padding:24px }
+  h1 { font-size:24px; margin:0 0 4px } h2 { font-size:19px; margin:32px 0 8px; border-bottom:1px solid var(--vien); padding-bottom:4px }
+  .meta { color:var(--mo); font-size:13px }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0 }
+  th,td { border:1px solid var(--vien); padding:6px 8px; text-align:left; vertical-align:top }
+  th { background:#f4f5f7 }
+  .chu-giai { display:flex; gap:20px; flex-wrap:wrap; font-size:13px; margin:8px 0 16px }
+  .chu-giai span { display:inline-flex; align-items:center; gap:6px }
+  .mau { width:28px; height:16px; display:inline-block; border-radius:3px }
+  .hinh { margin:20px 0 28px; break-inside:avoid }
+  .chu-thich { font-size:13px; color:var(--mo); margin-top:6px }
+  .chu-thich b { color:var(--chu) }
+  .hai-cot { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+  @media (max-width:900px){ .hai-cot { grid-template-columns:1fr } }
+
+  /* Vỏ NextX (giữ nguyên, không phải của app) */
+  .nx { background:var(--nx-nen); color:var(--nx-chu); border-radius:8px; overflow:hidden; font-size:13px; position:relative }
+  .nx-top { height:40px; display:flex; align-items:center; gap:16px; padding:0 14px; border-bottom:1px solid var(--nx-vien) }
+  .nx-logo { font-weight:700 } .nx-pill { background:#123a24; color:#7ee2a3; font-size:10px; padding:2px 6px; border-radius:4px }
+  .nx-menu span { color:var(--nx-mo); margin-right:14px }
+  .nx-than { padding:14px; min-height:120px }
+  .nx-ho-so { background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:12px; display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap }
+  .nx-nut { border:1px solid var(--nx-vien); border-radius:6px; padding:4px 10px; color:var(--nx-chu); white-space:nowrap }
+  .nx-nut.xanh { background:#16a34a; border-color:#16a34a }
+  .nx-menu-mo { position:absolute; background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:6px 0; width:260px; box-shadow:0 6px 20px #0008 }
+  .nx-menu-mo .muc { padding:6px 12px } .nx-menu-mo .phu { color:var(--nx-mo); font-size:12px }
+  .nx-menu-mo .tieu { padding:4px 12px; color:var(--nx-mo); font-size:12px }
+  .nx-phu { position:absolute; inset:40px 0 0 0; background:#0009 }
+  .nx-hop { position:relative; margin:18px auto; width:min(560px,92%); background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:10px; overflow:hidden }
+  .nx-hop-dau { padding:10px 14px; font-weight:600; display:flex; justify-content:space-between; border-bottom:1px solid var(--nx-vien) }
+
+  /* Phần của app (mới) */
+  .app { outline:2px dashed var(--nhan); outline-offset:-2px }
+  .nhung { background:#fff; color:#1a1a1a; padding:14px; position:relative;
+           background-image:repeating-linear-gradient(135deg,transparent 0 14px,rgba(124,58,237,.05) 14px 28px) }
+  .nhung h3 { margin:0 0 2px; font-size:15px } .nhung .mo { color:#5f6368; font-size:12px }
+  .nhung label { display:block; font-size:12px; margin:8px 0 3px; font-weight:600 }
+  .nhung .o { border:1px solid #c9ced6; border-radius:6px; padding:6px 8px; font-size:12px; background:#fff; color:#80868b }
+  .nhung .o.co { color:#1a1a1a }
+  .nhung .nut { display:inline-block; background:#10b981; color:#fff; border-radius:6px; padding:7px 12px; font-size:12px; font-weight:600; min-height:32px }
+  .nhung .nut.tat { opacity:.45 }
+  .nhung .loi { color:var(--do); font-size:12px }
+  .nhung table { font-size:12px } .nhung th { background:#f1f3f4 }
+  .so { display:inline-flex; width:18px; height:18px; border-radius:50%; background:var(--do); color:#fff; font-size:11px; align-items:center; justify-content:center; font-weight:700; margin-right:4px }
+
+  .dien-thoai { width:360px; border:8px solid #222; border-radius:22px; overflow:hidden; margin:0 auto }
+  .dien-thoai .nx-hop { width:100%; margin:0; border-radius:0 }
+
+  .slack { background:#fff; border:1px solid var(--vien); border-radius:8px; padding:12px 16px; font-size:14px }
+  .slack .ten { font-weight:700 } .slack .app-nhan { font-size:10px; background:#eee; padding:1px 4px; border-radius:3px; margin:0 4px }
+  .slack .trich { border-left:4px solid #ddd; padding-left:8px; color:#333; margin-top:2px }
+
+  @media print { .hinh { break-before:page } .nx,.nhung { -webkit-print-color-adjust:exact; print-color-adjust:exact } }
+
+  .nx-chat { display:grid; grid-template-columns:150px 1fr 230px; min-height:260px }
+  .nx-ds { border-right:1px solid var(--nx-vien); padding:8px } .nx-ds div { padding:6px; border-radius:6px; color:var(--nx-mo) } .nx-ds .chon { background:#10301f; color:var(--nx-chu) }
+  .nx-tin { padding:10px; display:flex; flex-direction:column; gap:8px } .bong { background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:12px; padding:6px 10px; max-width:80% } .bong.nv { align-self:flex-end; background:#14532d; border-color:#14532d }
+  .nx-phai { border-left:1px solid var(--nx-vien); padding:8px; display:flex; flex-direction:column; gap:8px }
+  .the { background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:8px; font-size:12px }
+  .the .dau { display:flex; gap:6px; align-items:center; color:var(--nx-mo); margin-bottom:6px } .the .dau b { color:var(--nx-chu) }
+  .the .rong { color:var(--nx-mo); text-align:center; padding:6px 0 } .the .kv { display:flex; justify-content:space-between }
+  .huy { display:inline-block; background:#1c2236; border-radius:999px; padding:1px 8px; font-size:11px } .huy.xanh { background:#10301f; color:#6ee7b7 }
+  .nut-nx { display:inline-block; background:#22c55e; color:#052e16; border-radius:6px; padding:4px 10px; font-weight:600; margin-top:6px } .nut-nx.phu { background:transparent; color:var(--nx-chu); border:1px solid var(--nx-vien) }
+  .toi { background:#0f1320; color:#f1f5f9; background-image:none } .toi .o { background:#151a2b; border-color:#334; color:#cbd5e1 } .toi .mo { color:#94a3b8 }
+  .banner { border:1px solid #14532d; background:#0d2a1c; border-radius:8px; padding:8px; font-size:12px }
+  .xam { background:repeating-linear-gradient(90deg,#1c2236 0 40%,#151a2b 40% 100%); height:10px; border-radius:4px; margin:4px 0 }
+  .gs { background:#fff; border:1px solid var(--vien); border-radius:8px; overflow:hidden; font-size:12px }
+  .gs-dau { background:#0f9d58; color:#fff; padding:6px 10px; font-weight:600 }
+  .gs table { margin:0 } .gs td,.gs th { border-color:#e2e2e2; padding:3px 6px; white-space:nowrap } .gs th { background:#f8f9fa; font-weight:600 }
+  .gs .stt { background:#f8f9fa; color:#80868b; text-align:center; width:28px }
+  .gs .moi { background:#e6f4ea } .gs .sai { background:#fce8e6 }
+  .nx-ban { display:grid; grid-template-columns:1fr 250px; min-height:230px }
+  .nx-ban .giua { padding:10px; border-right:1px solid var(--nx-vien) }
+  .bang-nx { width:100%; border-collapse:collapse; font-size:12px } .bang-nx td,.bang-nx th { border:none; border-bottom:1px solid var(--nx-vien); padding:5px 6px; color:var(--nx-chu); background:transparent }
+  .toi .o.co { color:#e2e8f0 } .toi table th { background:#151a2b; color:#cbd5e1 } .toi table td { color:#e2e8f0; border-color:#334 }
+  .huy.do { background:#3b1219; color:#fca5a5 } .huy.vang { background:#3a2a0a; color:#fcd34d }
+</style></head><body><div class="trang">
+<h1>Wireframe — App 04 · Đơn bán từ Google Sheet</h1>
+<p class="meta">09/12/2026 · <b>vẽ trước khi viết mã</b> (quy trình bước 2) · chuẩn giao diện 8 luật trong KINH-NGHIEM · thiết kế: <code>09-app04-thiet-ke.md</code> · bảng đối chiếu ảnh sandbox ở cuối (điền khi nghiệm thu)</p>
+<div class="chu-giai"><span><i class="mau" style="background:var(--nx-nen)"></i>Vỏ NextX (giữ nguyên)</span><span><i class="mau" style="outline:2px dashed var(--nhan)"></i>Phần app thêm</span><span><i class="mau" style="background:#0f1320"></i>Trang trong khung, bộ UI NextX (theo theme NextX)</span><span><i class="mau" style="background:#0f9d58"></i>Google Sheet của khách</span></div>
+
+<h2>Luồng</h2>
+<p>Quản trị viên mở cài đặt ⇒ dán link Sheet, chia sẻ Sheet cho email của app ⇒ <b>Kiểm</b> ⇒ <b>Bật đồng bộ</b>. Sau đó nhân viên chỉ gõ đơn vào Sheet ⇒ mỗi phút app đọc Sheet ⇒ nhóm dòng nào <b>đứng yên ≥ 1 phút</b> và Mã đơn chưa xử lý ⇒ tạo đơn NextX (<code>externalOrderId = gs:&lt;Mã đơn&gt;</code>) ⇒ trang "Đơn từ Google Sheet" ghi kết quả, đơn có thẻ "Tạo từ Google Sheet".</p>
+
+<div class="hinh"><h2>W-01 · Google Sheet của shop (mẫu cột)</h2>
+<div class="gs"><div class="gs-dau">Đơn thử NextX — tab "Đơn"</div>
+<table><tr><th class="stt"></th><th>Mã đơn</th><th>Ngày</th><th>Tên khách</th><th>SĐT</th><th>Mã hàng</th><th>Số lượng</th><th>Đơn giá</th><th>Địa chỉ giao</th><th>Ghi chú</th></tr>
+<tr><td class="stt">2</td><td>DH-001</td><td>09/12/2026</td><td>Nguyễn Thị Lan</td><td>0901 234 567</td><td>SP001</td><td>2</td><td>120.000</td><td>12 Lê Lợi, Q.1</td><td></td></tr>
+<tr class="moi"><td class="stt">3</td><td>DH-002</td><td>09/12/2026</td><td>Trần Văn Bình</td><td>0912 000 111</td><td>SP002</td><td>1</td><td>350.000</td><td>8 Hai Bà Trưng</td><td>Giao chiều</td></tr>
+<tr class="moi"><td class="stt">4</td><td>DH-002</td><td></td><td></td><td></td><td>SP001</td><td>3</td><td></td><td></td><td></td></tr>
+<tr class="sai"><td class="stt">5</td><td>DH-003</td><td>09/12/2026</td><td>Phạm Hoa</td><td></td><td>ABC</td><td>1</td><td></td><td></td><td></td></tr>
+</table></div>
+<p class="chu-thich"><b>Hàng 1 là tiêu đề</b>; tên cột không phân biệt hoa thường/dấu; cột lạ bỏ qua. Dòng 3–4 (xanh) cùng Mã đơn ⇒ <b>một đơn 2 mặt hàng</b>, thông tin khách lấy ở dòng đầu. Dòng 5 (đỏ) thiếu SĐT + mã hàng sai ⇒ không tạo đơn, báo lỗi trên trang app. Đơn giá trống ⇒ giá NextX <code>[đo D1]</code>. Không có cột "Đã trả": tạo đơn kèm tiền đã thu cần quyền thanh toán (403 khi đo) ⇒ tiền thu nhập trong NextX. Đơn vào NextX ở dạng <b>Nháp</b>.</p></div>
+
+<div class="hinh"><h2>W-02 · Cài đặt — hộp thoại (mở từ hồ sơ khách › ⋯ › "Cài Đơn từ Google Sheet")</h2>
+<div class="hai-cot">
+<div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>CRM ▾</span><span>Khách hàng</span></span></div>
+<div class="nx-phu"></div>
+<div class="nx-hop app"><div class="nx-hop-dau">Đơn từ Google Sheet — Cài đặt <span>✕</span></div>
+<div class="nhung toi">
+<h3>1. Sheet của bạn</h3>
+<label>Link Google Sheet</label><div class="o co">https://docs.google.com/spreadsheets/d/1AbC…/edit</div>
+<label>Tab</label><div class="o co">Đơn ▾</div>
+<div class="banner" style="margin-top:8px">Chia sẻ Sheet (quyền <b>Người xem</b>) cho:<br><code>don-sheet@….iam.gserviceaccount.com</code> <span class="nut-nx phu">Chép</span></div>
+<h3 style="margin-top:12px">2. Đơn vào đâu</h3>
+<label>Chi nhánh</label><div class="o co">Cửa hàng chính ▾</div>
+<label>Nguồn đơn</label><div class="o co">Google Sheet ▾</div>
+<label><input type="checkbox" checked> Chỉ lấy đơn thêm từ bây giờ (bỏ qua 37 Mã đơn đang có)</label>
+<div style="margin-top:10px"><span class="nut">Kiểm</span> <span class="nut-nx phu">Đóng</span></div>
+</div></div></div>
+<div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span></div>
+<div class="nx-phu"></div>
+<div class="nx-hop app"><div class="nx-hop-dau">Đơn từ Google Sheet — Kết quả kiểm <span>✕</span></div>
+<div class="nhung toi">
+<div class="banner">✓ Đọc được Sheet · 40 dòng · 38 Mã đơn</div>
+<table><tr><th>Sẽ tạo ngay</th><td>1 đơn (DH-002)</td></tr><tr><th>Bỏ qua (đơn cũ)</th><td>37</td></tr><tr><th>Dòng lỗi</th><td><span class="loi">2</span></td></tr></table>
+<div class="loi">Dòng 5: thiếu SĐT · mã hàng "ABC" không có trong NextX</div>
+<div class="loi">Dòng 19: Số lượng "hai" không phải số</div>
+<div style="margin-top:10px"><span class="nut">Bật đồng bộ</span> <span class="nut-nx phu">Sửa cài đặt</span></div>
+</div></div></div>
+</div>
+<p class="chu-thich"><span class="so">1</span>Không đọc được Sheet ⇒ banner đỏ "Chưa chia sẻ Sheet cho email của app" kèm email + nút Chép. <span class="so">2</span>Thiếu cột bắt buộc ⇒ "Thiếu cột: SĐT, Mã hàng" + link xem mẫu. <span class="so">3</span>Nút đang chạy có <code>aria-busy</code>; có bridge ⇒ toast "Đã bật đồng bộ", không ⇒ banner trong trang + "Bấm × để đóng".</p></div>
+
+<div class="hinh"><h2>W-03 · Trang "Đơn từ Google Sheet" — có dữ liệu</h2>
+<div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>BÁN HÀNG ▾</span><span>Đơn hàng</span><span>Ứng dụng ▾</span></span></div>
+<div class="nx-than app"><div class="nhung toi">
+<div style="display:flex;justify-content:space-between;align-items:center"><div><h3>Đơn từ Google Sheet</h3><div class="mo">Đơn thử NextX › Đơn · đọc lần cuối 10:41 · <span class="huy xanh">Đang bật</span></div></div><div><span class="nut">Đồng bộ ngay</span> <span class="nut-nx phu">Tạm dừng</span></div></div>
+<table class="bang-nx" style="margin-top:8px"><tr><th>Lúc</th><th>Mã đơn Sheet</th><th>Dòng</th><th>Kết quả</th></tr>
+<tr><td>10:41</td><td>DH-002</td><td>3–4</td><td><span class="huy xanh">Đã tạo</span> SO00118 ↗</td></tr>
+<tr><td>10:41</td><td>DH-003</td><td>5</td><td><span class="huy do">Lỗi</span> thiếu SĐT · mã hàng "ABC" không có</td></tr>
+<tr><td>10:39</td><td>DH-004</td><td>6</td><td><span class="huy vang">Đang chờ</span> dòng vừa sửa, tạo ở lần đọc sau</td></tr>
+<tr><td>09:12</td><td>DH-001</td><td>2</td><td><span class="huy">Đã có đơn</span> dòng bị sửa sau khi tạo — sửa trên NextX</td></tr></table>
+</div></div></div>
+<p class="chu-thich">Dùng bộ UI NextX (<code>&lt;nx-badge&gt;</code>); mã đơn NextX là nút <code>openRecord</code> (có bridge). Danh sách 50 dòng gần nhất.</p></div>
+
+<div class="hinh"><h2>W-04 · Trang — 3 trạng thái còn lại</h2>
+<div class="hai-cot" style="grid-template-columns:1fr 1fr 1fr">
+<div class="nhung toi"><h3>Đang tải</h3><div class="xam"></div><div class="xam"></div><div class="xam"></div></div>
+<div class="nhung toi"><h3>Rỗng</h3><div class="mo">Chưa nối Google Sheet.</div><div class="mo">Quản trị viên mở hồ sơ một khách › ⋯ › "Cài Đơn từ Google Sheet".</div></div>
+<div class="nhung toi"><h3>Lỗi</h3><div class="loi">Không đọc được Sheet từ 10:35 (Google trả 403: Sheet không còn chia sẻ cho app).</div><span class="nut">Thử lại</span></div>
+</div></div>
+
+<div class="hinh"><h2>W-05 · Thẻ trên đơn bán (<code>sales.order.sidebar</code>)</h2>
+<div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>BÁN HÀNG ▾</span><span>Đơn SO00118</span></span></div>
+<div class="nx-ban"><div class="giua"><div class="xam" style="width:60%"></div><div class="xam"></div><div class="xam" style="width:80%"></div><div class="mo" style="color:var(--nx-mo);font-size:12px;margin-top:8px">Chi tiết đơn của NextX (giữ nguyên)</div></div>
+<div class="nx-phai"><div class="the app"><div class="dau"><b>Đơn từ Google Sheet</b></div>
+<div class="kv"><span>Mã đơn Sheet</span><b>DH-002</b></div><div class="kv"><span>Dòng</span><b>3–4</b></div><div class="kv"><span>Tạo lúc</span><b>10:41 09/12</b></div>
+<span class="nut-nx phu">Mở Sheet ↗</span></div>
+<div class="the app"><div class="dau"><b>Đơn từ Google Sheet</b></div><div class="rong">Đơn này không tạo từ Sheet.</div></div></div></div></div>
+<p class="chu-thich">Thẻ chỉ dùng khối JSON (NextX tự vẽ). Dưới: đơn tạo bằng cách khác ⇒ 1 dòng, không chiếm chỗ.</p></div>
+
+<div class="hinh"><h2>W-06 · Điện thoại 360 px — trang đồng bộ</h2>
+<div class="dien-thoai"><div class="nx"><div class="nx-hop app"><div class="nx-hop-dau">Đơn từ Google Sheet <span>✕</span></div><div class="nhung toi">
+<div class="mo">Đọc lần cuối 10:41 · <span class="huy xanh">Đang bật</span></div>
+<div style="margin:8px 0"><span class="nut" style="width:100%;text-align:center;min-height:44px">Đồng bộ ngay</span></div>
+<div class="the"><div class="kv"><b>DH-002</b><span class="huy xanh">Đã tạo</span></div><div class="mo">dòng 3–4 · SO00118</div></div>
+<div class="the" style="margin-top:6px"><div class="kv"><b>DH-003</b><span class="huy do">Lỗi</span></div><div class="loi">thiếu SĐT · mã hàng "ABC" không có</div></div>
+</div></div></div></div>
+<p class="chu-thich">Bảng đổi thành danh sách thẻ; nút chính rộng hết màn, cao ≥ 44 px.</p></div>
+
+<h2>Đối chiếu ảnh sandbox (điền khi nghiệm thu)</h2>
+<table><tr><th>Màn</th><th>Ảnh</th><th>Khớp?</th><th>Lệch / lý do</th></tr>
+<tr><td>W-02 Cài đặt</td><td></td><td></td><td></td></tr><tr><td>W-02 Kết quả kiểm</td><td></td><td></td><td></td></tr>
+<tr><td>W-03 Trang đồng bộ</td><td></td><td></td><td></td></tr><tr><td>W-05 Thẻ trên đơn</td><td></td><td></td><td></td></tr><tr><td>W-06 Điện thoại</td><td></td><td></td><td></td></tr></table>
+</div></body></html>

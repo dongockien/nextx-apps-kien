@@ -10,6 +10,8 @@ import { openSqlJs } from './core/store.js'
 
 const dir = join(process.cwd(), 'db')
 const migrations = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(join(dir, f), 'utf8'))
+// Khoá tài khoản dịch vụ Google: chỉ đọc vào bộ nhớ, không chép, không ghi log (Worker dùng secret GSHEET_SA_JSON).
+if (process.env.GSHEET_SA_FILE && !process.env.GSHEET_SA_JSON) process.env.GSHEET_SA_JSON = readFileSync(process.env.GSHEET_SA_FILE, 'utf8')
 const db = await openSqlJs(migrations, process.env.SQLITE_FILE || undefined)
 const { app, enabled, runJobs, cfg } = buildServer({ env: process.env, db })
 
