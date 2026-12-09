@@ -6,7 +6,8 @@ Ngày 09/12/2026 · công ty thử (sandbox) · bản khai `ticket-jira` · mã 
 - Nhân viên đang chat với khách bấm **Tạo ticket Jira** trên khung phải hội thoại. Ticket vào Jira Cloud của công ty với tiêu đề và trích hội thoại điền sẵn; mã ticket và trạng thái Jira hiện ngay trên hội thoại.
 - Đã chạy trọn vòng trên công ty thử: nối Jira, tạo KAN-4 và KAN-5 từ hai hội thoại mẫu, thẻ đổi sang mã ticket + "To Do".
 - `nextx app check` đạt; còn 3 cảnh báo: 0 ảnh giới thiệu, chưa đủ 20 lượt gọi thẻ để tính P95 và tỉ lệ lỗi.
-- Chưa làm: đo "Jira Done ⇒ thẻ đổi trong 5 phút", thẻ hồ sơ khách trên sandbox, video, điện thoại thật.
+- Jira chuyển KAN-4 sang Done ⇒ thẻ hiện Done sau khoảng 18 giây (yêu cầu 5 phút).
+- Chưa làm: thẻ hồ sơ khách trên sandbox, video, điện thoại thật.
 
 ## Bài toán
 | Vào | Ra |
@@ -22,7 +23,7 @@ Không trùng lõi: tài liệu công khai và openapi không có "Jira"; app c�
 | Thẻ `chat.conversation.sidebar` | Nút tạo + trạng thái ticket | — |
 | Thẻ `crm.contact.sidebar` | Ticket của khách | — |
 | `GET /comm/conversations/{id}`, `/messages` | Tên khách, kênh, khách CRM gắn kèm, 8 tin gần nhất | `comm.conversations.view` |
-| `PATCH /comm/conversations/{id}/app-fields` + `data.fields` trong bản khai | Ghi `jira_ticket`, `jira_trang_thai`, `jira_link` | `comm.conversations.handle` |
+| `PATCH /comm/conversations/{id}/app-fields` + `data.fields` trong bản khai | Ghi `jira_ticket`, `jira_trang_thai` (bỏ `jira_link`: URL dài đẩy rộng khung phải, thẻ đã có nút mở Jira) | `comm.conversations.handle` |
 | `POST /crm/contacts/{id}/app-events` | Dòng thời gian khách "Đã tạo ticket Jira KAN-…" | `crm.contacts.edit` |
 | Hành động `crm.contact.more` + trang `settings.app` | Lối vào cài đặt | `crm.contacts.view` |
 | Jira Cloud REST v3 (Basic email + API token) | `GET /project/{key}` kiểm, `POST /issue`, `GET /issue/{key}?fields=status` | — |
@@ -36,8 +37,9 @@ Không trùng lõi: tài liệu công khai và openapi không có "Jira"; app c�
 | Cài app (4 quyền) | Máy chủ nhận `app.installed` |
 | ⋯ › Cài Ticket Jira › Kiểm kết nối và lưu | "Đã nối project kien-test", toast "Đã lưu cài đặt Jira" |
 | Mở khung phải hội thoại | Thẻ "Hội thoại này chưa có ticket Jira" + nút Tạo |
-| Tạo ticket (Cao Văn Hùng, Hoàng Văn Nam) | KAN-4, KAN-5 trên Jira đúng tiêu đề/mô tả/nhãn; thẻ hiện mã, ngày, "To Do", nút mở Jira; 3 trường app hiện ở "Dữ liệu từ ứng dụng" |
-| Chuyển KAN-4 sang Done trên Jira, tải lại hội thoại | **Chưa đo** |
+| Tạo ticket (Cao Văn Hùng, Hoàng Văn Nam) | KAN-4, KAN-5 trên Jira đúng tiêu đề/mô tả/nhãn; thẻ hiện mã, ngày, "To Do", nút mở Jira; trường app hiện ở "Dữ liệu từ ứng dụng" |
+| Chuyển KAN-4 sang Done trên Jira, mở lại hội thoại | Thẻ hiện badge "Done" sau ~18 giây (ảnh Jira 11:32:06, ảnh thẻ 11:32:24); trường "Trạng thái Jira" trên hội thoại tự đổi thành Done |
+| Trường app trong "Dữ liệu từ ứng dụng" | Có giá trị (đọc API) nhưng bị đẩy khuất vì URL dài của trường Link ⇒ bỏ trường Link, deploy `0.1.2612091133` |
 
 ## Kết quả `nextx app check` (09/12)
 | Mục | Kết quả |

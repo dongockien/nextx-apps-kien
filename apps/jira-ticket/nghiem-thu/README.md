@@ -19,7 +19,7 @@ Theo bảng nghiệm thu của plan (Phụ lục D). Ngày 09/12/2026, công ty 
 | Trải nghiệm | Ảnh sandbox đặt cạnh wireframe | Một phần | Rỗng, có dữ liệu, hộp thoại, cài đặt: đã chụp; đang tải, lỗi, hồ sơ khách, điện thoại: chưa |
 | Trải nghiệm | Chuẩn giao diện NextX (bộ UI công khai) | Đạt | Hộp thoại không bridge vẫn dùng bộ UI NextX (sửa trong khung dùng chung) |
 | Câu nghiệm thu | Tạo ticket 1 bấm | Đạt | KAN-4, KAN-5 |
-| Câu nghiệm thu | Jira Done ⇒ thẻ đổi trong 5 phút | Chưa đo | Thiết kế: nhớ trạng thái 60 s + thẻ ttl 60 s ⇒ tối đa ~2 phút |
+| Câu nghiệm thu | Jira Done ⇒ thẻ đổi trong 5 phút | Đạt | ~18 giây (KAN-4, 09/12 11:32); thiết kế tối đa ~2 phút (nhớ 60 s + thẻ ttl 60 s) |
 | Vòng đời | Gỡ app ⇒ xoá dữ liệu công ty đó | Một phần | Test khung đạt; chưa gỡ trên sandbox |
 | Vòng đời | Video 2 phút | Chưa làm | — |
 
@@ -56,6 +56,5 @@ Tìm trong mã sắp gộp: khoá webhook (`whsec_…`), API token Atlassian (`A
 Nhật ký không ghi nội dung hội thoại, tiêu đề ticket, email hay token; chỉ ghi tên trường (không giá trị) khi chẩn đoán.
 
 ## 5. Chưa làm, bổ sung khi được yêu cầu
-- Đo "Jira Done ⇒ thẻ đổi trong 5 phút".
 - Gắn một hội thoại mẫu với khách CRM để chụp thẻ hồ sơ khách và dòng thời gian.
 - Ảnh trạng thái đang tải, lỗi; điện thoại 360 px; video 2 phút; gỡ app trên sandbox.

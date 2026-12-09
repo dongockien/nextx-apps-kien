@@ -107,11 +107,11 @@ Khách báo lỗi trong chat ⇒ nhân viên bấm "Tạo ticket Jira" ngay trê
 | Thẻ hội thoại | `chat.conversation.sidebar`: rỗng / ticket mới nhất + trạng thái Jira (nhớ 60 s) / các ticket trước |
 | Thẻ hồ sơ khách | `crm.contact.sidebar`: ticket của khách (khi hội thoại đã gắn khách CRM) |
 | Tạo ticket | Hộp thoại điền sẵn tiêu đề + 8 tin gần nhất (bỏ ghi chú nội bộ) ⇒ `POST /rest/api/3/issue` (ADF, nhãn `nextx`); khoá chống tạo trùng |
-| Ghi về NextX | Trường app `app.ticket-jira.jira_ticket / jira_trang_thai / jira_link` trên hội thoại (lọc được); sự kiện dòng thời gian khách |
+| Ghi về NextX | Trường app `app.ticket-jira.jira_ticket / jira_trang_thai` trên hội thoại (lọc được); sự kiện dòng thời gian khách |
 | Cài đặt | ⋯ trên hồ sơ khách › "Cài Ticket Jira": site `*.atlassian.net` (chặn địa chỉ khác), email, API token (mã hoá AES-GCM), project key, loại ticket — Lưu = kiểm kết nối thật |
 | Hộp thoại từ nút thẻ | NextX không gắn `nx_origin` (không có bridge) ⇒ thẻ ký vé ngắn hạn 15 phút `{ws, uid, conv}` vào URL nút |
 
-**Đo trên sandbox (09/12/2026):** token app ghi được `app-fields` và `app-events` (openapi ghi chỉ `api_key`); tạo KAN-4, KAN-5 từ hai hội thoại mẫu; thẻ đổi sang mã ticket + "To Do"; Jira có đủ tiêu đề, mô tả, nhãn. `nextx app check`: Đạt.
+**Đo trên sandbox (09/12/2026):** token app ghi được `app-fields` và `app-events` (openapi ghi chỉ `api_key`); tạo KAN-4, KAN-5 từ hai hội thoại mẫu; thẻ đổi sang mã ticket + "To Do"; Jira có đủ tiêu đề, mô tả, nhãn; chuyển Done trên Jira ⇒ thẻ hiện Done sau ~18 giây. `nextx app check`: Đạt.
 
 Đo quyền bằng token app trước khi viết mã:
 ```powershell

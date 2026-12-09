@@ -181,11 +181,10 @@ export function goiY(h: HoiThoai, tin: Tin[], luc = new Date()) {
 }
 
 /** Ghi trường app lên hội thoại — phụ, lỗi chỉ ghi log (ticket đã tạo xong). */
-async function ghiTruong(d: AppDeps, ws: string, conv: string, v: { key?: string; trangThai?: string; link?: string }) {
+async function ghiTruong(d: AppDeps, ws: string, conv: string, v: { key?: string; trangThai?: string }) {
   const values: Record<string, string> = {}
   if (v.key) values[F('jira_ticket')] = v.key
   if (v.trangThai) values[F('jira_trang_thai')] = v.trangThai
-  if (v.link) values[F('jira_link')] = v.link
   try {
     await d.client.raw(ws, 'PATCH', `/api/v1/comm/conversations/${encodeURIComponent(conv)}/app-fields`, { values })
   } catch (e) {
@@ -393,7 +392,7 @@ document.getElementById('dong').onclick = function () { nxClose() }`)
             [ticket.ws, tao.key, conv, h.linkedCrmContactId ?? null, tieuDe, ticket.uid, new Date().toISOString()],
           )
           const tt = await trangThai(d, j, tao.key)
-          await ghiTruong(d, ticket.ws, conv, { key: tao.key, link: url, ...(tt ? { trangThai: tt.ten } : {}) })
+          await ghiTruong(d, ticket.ws, conv, { key: tao.key, ...(tt ? { trangThai: tt.ten } : {}) })
           if (h.linkedCrmContactId) {
             try {
               await d.client.raw(ticket.ws, 'POST', `/api/v1/crm/contacts/${encodeURIComponent(h.linkedCrmContactId)}/app-events`, {

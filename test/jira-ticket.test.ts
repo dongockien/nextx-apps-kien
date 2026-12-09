@@ -92,10 +92,10 @@ describe('App 10 — hàm thuần', () => {
     expect(g.moTa).toContain('Hà (')
   })
 
-  it('bản khai hợp lệ, có 3 trường hội thoại', () => {
+  it('bản khai hợp lệ, có 2 trường hội thoại', () => {
     const m = JSON.parse(readFileSync('apps/jira-ticket/nextx.app.json', 'utf8'))
     expect(validateManifest(m), JSON.stringify(validateManifest.errors)).toBe(true)
-    expect(m.data.fields.map((f: { key: string }) => f.key)).toEqual(['jira_ticket', 'jira_trang_thai', 'jira_link'])
+    expect(m.data.fields.map((f: { key: string }) => f.key)).toEqual(['jira_ticket', 'jira_trang_thai'])
   })
 })
 
@@ -156,7 +156,7 @@ describe('App 10 — tạo ticket', () => {
 
     const af = s.nextxCalls.find((x) => x.url.endsWith('/app-fields'))!
     expect(af.method).toBe('PATCH')
-    expect(af.body.values).toEqual({ 'app.ticket-jira.jira_ticket': 'KAN-1', 'app.ticket-jira.jira_link': `${SITE}/browse/KAN-1`, 'app.ticket-jira.jira_trang_thai': 'To Do' })
+    expect(af.body.values).toEqual({ 'app.ticket-jira.jira_ticket': 'KAN-1', 'app.ticket-jira.jira_trang_thai': 'To Do' })
     expect(s.nextxCalls.find((x) => x.url.endsWith(`/crm/contacts/${CONTACT}/app-events`))?.body).toMatchObject({ title: 'Đã tạo ticket Jira KAN-1', externalId: 'KAN-1' })
 
     const c = await the(s, '/jt/cards/conversation', CONV)

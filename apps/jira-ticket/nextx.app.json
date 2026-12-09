@@ -13,8 +13,7 @@
   "data": {
     "fields": [
       { "on": "comm.conversation", "key": "jira_ticket", "type": "string", "label": { "vi": "Ticket Jira", "en": "Jira ticket" }, "filterable": true },
-      { "on": "comm.conversation", "key": "jira_trang_thai", "type": "string", "label": { "vi": "Trạng thái Jira", "en": "Jira status" }, "filterable": true },
-      { "on": "comm.conversation", "key": "jira_link", "type": "url", "label": { "vi": "Link Jira", "en": "Jira link" } }
+      { "on": "comm.conversation", "key": "jira_trang_thai", "type": "string", "label": { "vi": "Trạng thái Jira", "en": "Jira status" }, "filterable": true }
     ]
   },
   "webhooks": { "url": "https://apps-kien.example.com/jt/webhooks", "events": [] },
