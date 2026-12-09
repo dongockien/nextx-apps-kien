@@ -7,7 +7,7 @@ Ngày 09/12/2026 · công ty thử (sandbox) · bản khai `ticket-jira` · mã 
 - Đã chạy trọn vòng trên công ty thử: nối Jira, tạo KAN-4 và KAN-5 từ hai hội thoại mẫu, thẻ đổi sang mã ticket + "To Do".
 - `nextx app check` đạt; còn 3 cảnh báo: 0 ảnh giới thiệu, chưa đủ 20 lượt gọi thẻ để tính P95 và tỉ lệ lỗi.
 - Jira chuyển KAN-4 sang Done ⇒ thẻ hiện Done sau khoảng 18 giây (yêu cầu 5 phút).
-- Chưa làm: thẻ hồ sơ khách trên sandbox, video, điện thoại thật.
+- Chưa làm: thẻ hồ sơ khách trên sandbox, điện thoại thật.
 
 ## Bài toán
 | Vào | Ra |
