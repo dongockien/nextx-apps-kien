@@ -2,7 +2,7 @@
 
 Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gym, Chat, Nhân sự), làm ở vai **đối tác bên ngoài**: chỉ dùng tài liệu công khai ([developers.nextx.vn](https://developers.nextx.vn)), SDK `@nextxai/sdk`, CLI `@nextxai/cli` và công ty thử trên **sandbox**. Một dịch vụ chạy mọi app; mỗi app một OAuth client.
 
-> Trạng thái: **khung dùng chung xong (T2, chờ duyệt) + App Bridge v2 cho trang trong khung (đã chạy trên sandbox)**. Tiếp theo: App 05 (App 01 chờ mentor chọn hướng vì trùng hoa hồng có sẵn của lõi).
+> Trạng thái: **khung dùng chung (T2) + App Bridge v2 + App 03 Báo Slack khách VIP (chạy trọn trên sandbox 09/12/2026)**. App 01 và App 05 bỏ vì trùng tính năng có sẵn của lõi NextX; tiếp theo chọn app không trùng lõi.
 
 ## Tiến độ
 
@@ -11,11 +11,11 @@ Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gy
 | T0 | Plan + phương án 10 app | ✅ Đã duyệt | Plan được duyệt |
 | T1 | Thử tay sandbox: CLI, OAuth app, thẻ mẫu | 🟡 Chờ duyệt (làm 04/12/2026) | Thẻ mẫu hiện trong hồ sơ khách ở công ty thử |
 | T2 | Repo + khung dùng chung + CI | 🟡 Chờ duyệt (làm 07/12/2026) | Test xanh: vé sai ⇒ 401, token theo công ty, chống trùng, tách dữ liệu hai công ty; chạy thật trên sandbox |
-| T3 | App 01 · Hoa hồng bậc thang (Bán hàng, Gym) | ⏳ Tiếp theo | Kỳ chốt khớp bảng tính tay; check xanh; gỡ app xoá dữ liệu |
+| T3 | App 01 · Hoa hồng bậc thang (Bán hàng, Gym) | ⛔ Bỏ — trùng lõi (hoa hồng có sẵn) | Kỳ chốt khớp bảng tính tay; check xanh; gỡ app xoá dữ liệu |
 | T4 | App 02 · Báo giá PDF theo mẫu riêng (Bán hàng) | Chưa làm | Bấm ⇒ PDF đúng mẫu, link trên dòng thời gian đơn |
-| T5 | App 03 · Báo Slack khi khách VIP nhắn (Chat) | Chưa làm | Kênh Slack nhận tin trong 30 giây |
+| T5 | App 03 · Báo Slack khi khách VIP nhắn (Chat) | 🟡 Chờ duyệt (làm 09/12/2026) | Kênh Slack nhận tin trong 30 giây |
 | T6 | App 04 · Đơn bán từ Google Sheet (Bán hàng) | Chưa làm | Dòng mới ⇒ đơn trong 5 phút, chạy lại không trùng |
-| T7 | App 05 · Hạn mức công nợ (CRM, Bán hàng) | Chưa làm | Vượt hạn mức ⇒ thẻ đỏ + luật cảnh báo |
+| T7 | App 05 · Hạn mức công nợ (CRM, Bán hàng) | ⛔ Bỏ — trùng lõi (hạn mức có sẵn) | Vượt hạn mức ⇒ thẻ đỏ + luật cảnh báo |
 | T8 | App 06 · Khảo sát NPS hội viên (Gym) | Chưa làm | Sau 30 ngày gửi link; điểm NPS trên hồ sơ |
 | T9 | App 07 · Xuất công tháng sang phần mềm lương (Nhân sự) | Chưa làm | Tệp nhập được, số khớp báo cáo |
 | T10 | App 08 · InBody vào hồ sơ hội viên (Gym) | Chưa làm | Đo xong ⇒ 2 phút sau có dòng mới |
@@ -68,6 +68,33 @@ node scripts/ban-khai-dev.mjs <app> https://<đường-hầm>.trycloudflare.com 
 nextx --sandbox app deploy .dev\<app>.nextx.app.json --client <client_id>
 ```
 
+### App 03 — Báo Slack khi khách VIP nhắn tin (09/12/2026)
+Khách có thẻ (mặc định `VIP`) hoặc hạng VIP nhắn vào bất kỳ kênh chat nào ⇒ một tin vào kênh Slack của đội. Lõi NextX không có tích hợp Slack (đã tra tài liệu công khai trước khi làm).
+
+| Phần | Cách làm |
+|---|---|
+| Nhận tin | Webhook `message.received` (cần quyền `comm.conversations.handle`); bỏ tin chiều đi |
+| Nhận diện VIP | `GET /crm/contacts/{id}` (quyền `crm.contacts.view`) ⇒ so `tags[].name` (không phân biệt hoa thường) hoặc `tier` |
+| Chống ồn | Giãn cách theo hội thoại (mặc định 10 phút, 0 = mọi tin); webhook giao trùng chỉ xử lý một lần |
+| Gửi Slack | Incoming Webhook, hết giờ 5 s; Slack 429/5xx/lỗi mạng ⇒ trả 503 để NextX giao lại; 4xx ⇒ ghi "URL hỏng" |
+| Cài đặt (hộp thoại, Bridge v2) | Mở từ menu "…" của hồ sơ khách (trang `settings.app` chưa có lối mở khi app ở Development mode). URL Slack mã hoá AES-GCM, chỉ hiện 4 ký tự cuối; nút Gửi tin thử; 10 lượt gần nhất |
+| Riêng tư | Không lưu nội dung tin; nhật ký chỉ có mã tin, mã hội thoại, kết quả |
+
+**Đo trên sandbox (09/12/2026):**
+
+| Kiểm | Kết quả |
+|---|---|
+| Xác minh URL webhook + sự kiện thử của cổng | Xác minh thành công; sự kiện thử 200 |
+| Cài app (2 quyền) | Máy chủ nhận `app.installed` |
+| Lưu URL Slack + Gửi tin thử | Thông báo NextX "Đã lưu cài đặt"; kênh Slack nhận tin thử |
+| Khách mẫu gắn thẻ VIP nhắn tin (sự kiện đúng schema, ký bằng khoá webhook thật) | Kênh Slack nhận "⭐ Khách VIP … vừa nhắn qua …" kèm nội dung; nhật ký "Đã báo Slack" |
+| Tin thứ hai cùng hội thoại sau 5 giây | Không báo lại; nhật ký "Bỏ qua (vừa báo hội thoại này)" |
+
+Sandbox chỉ có kênh chat mẫu nên không sinh được `message.received` thật, và sự kiện thử của cổng không theo schema công bố. Thử trọn luồng ở máy:
+```powershell
+node --env-file=.env scripts/gui-tin-thu.mjs <crmContactId> "nội dung tin"   # ký bằng BAO_SLACK_WEBHOOK_SECRET, gửi tới app đang chạy
+```
+
 ### Luồng một lời gọi thẻ
 ```mermaid
 sequenceDiagram
@@ -109,7 +136,7 @@ App `mau` chỉ để kiểm khung, không tính vào 10 app.
 Cần Node ≥ 20, `@nextxai/cli` (`npm i -g @nextxai/cli`), đã `nextx login --sandbox`.
 ```powershell
 npm ci
-npm run check                      # kiểm kiểu + 40 test
+npm run check                      # kiểm kiểu + 61 test
 Copy-Item .env.example .env        # điền khoá app; nhập bí mật bằng Read-Host -AsSecureString, không dán vào chat/log
 npm run dev                        # http://127.0.0.1:3000 ; /health liệt kê app có đủ khoá
 ```
