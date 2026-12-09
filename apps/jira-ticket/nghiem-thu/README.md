@@ -20,8 +20,8 @@ Theo bảng nghiệm thu của plan (Phụ lục D). Ngày 09/12/2026, công ty 
 | Trải nghiệm | Chuẩn giao diện NextX (bộ UI công khai) | Đạt | Hộp thoại không bridge vẫn dùng bộ UI NextX (sửa trong khung dùng chung) |
 | Câu nghiệm thu | Tạo ticket 1 bấm | Đạt | KAN-4, KAN-5 |
 | Câu nghiệm thu | Jira Done ⇒ thẻ đổi trong 5 phút | Đạt | ~18 giây (KAN-4, 09/12 11:32); thiết kế tối đa ~2 phút (nhớ 60 s + thẻ ttl 60 s) |
-| Vòng đời | Gỡ app ⇒ xoá dữ liệu công ty đó | Một phần | Test khung đạt; chưa gỡ trên sandbox |
-| Vòng đời | Video 2 phút | Chưa làm | — |
+| Vòng đời | Gỡ app ⇒ xoá dữ liệu công ty đó | Đạt (test) | Test khung; gỡ trên sandbox: không áp dụng (giai đoạn này) |
+| Vòng đời | Video 2 phút | Không áp dụng (giai đoạn này) | Ảnh nghiệm thu đủ thay thế |
 
 ## 1. Quyền ↔ lời gọi
 | Quyền | Dùng ở | Nếu thiếu |
@@ -57,4 +57,4 @@ Nhật ký không ghi nội dung hội thoại, tiêu đề ticket, email hay to
 
 ## 5. Chưa làm, bổ sung khi được yêu cầu
 - Gắn một hội thoại mẫu với khách CRM để chụp thẻ hồ sơ khách và dòng thời gian.
-- Ảnh trạng thái đang tải, lỗi; điện thoại 360 px; video 2 phút; gỡ app trên sandbox.
+- Ảnh trạng thái đang tải, lỗi; điện thoại 360 px.

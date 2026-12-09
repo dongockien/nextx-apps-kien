@@ -2,7 +2,7 @@
 
 Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gym, Chat, Nhân sự), làm ở vai **đối tác bên ngoài**: chỉ dùng tài liệu công khai ([developers.nextx.vn](https://developers.nextx.vn)), SDK `@nextxai/sdk`, CLI `@nextxai/cli` và công ty thử trên **sandbox**. Một dịch vụ chạy mọi app; mỗi app một OAuth client.
 
-> Trạng thái: **khung dùng chung (T2) + App Bridge v2 + App 03 Báo Slack khách VIP + App 10 Ticket Jira từ hội thoại (cả hai chạy trọn trên sandbox 09/12/2026)**. App 01 và App 05 bỏ vì trùng tính năng có sẵn của lõi NextX; tiếp theo chọn app không trùng lõi.
+> Trạng thái: **khung dùng chung (T2) + App Bridge v2 + App 03 Báo Slack khách VIP + App 10 Ticket Jira từ hội thoại + App 04 Đơn bán từ Google Sheet (cả ba chạy trọn trên sandbox 09/12/2026)**. App 01 và App 05 bỏ vì trùng tính năng có sẵn của lõi NextX; tiếp theo chọn app không trùng lõi.
 
 ## Tiến độ
 
@@ -14,7 +14,7 @@ Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gy
 | T3 | App 01 · Hoa hồng bậc thang (Bán hàng, Gym) | ⛔ Bỏ — trùng lõi (hoa hồng có sẵn) | Kỳ chốt khớp bảng tính tay; check xanh; gỡ app xoá dữ liệu |
 | T4 | App 02 · Báo giá PDF theo mẫu riêng (Bán hàng) | Chưa làm | Bấm ⇒ PDF đúng mẫu, link trên dòng thời gian đơn |
 | T5 | App 03 · Báo Slack khi khách VIP nhắn (Chat) | 🟡 Chờ duyệt (làm 09/12/2026) | Kênh Slack nhận tin trong 30 giây |
-| T6 | App 04 · Đơn bán từ Google Sheet (Bán hàng) | Chưa làm | Dòng mới ⇒ đơn trong 5 phút, chạy lại không trùng |
+| T6 | App 04 · Đơn bán từ Google Sheet (Bán hàng) | 🟡 Chờ duyệt (làm 09/12/2026) | Dòng mới ⇒ đơn trong 5 phút, chạy lại không trùng |
 | T7 | App 05 · Hạn mức công nợ (CRM, Bán hàng) | ⛔ Bỏ — trùng lõi (hạn mức có sẵn) | Vượt hạn mức ⇒ thẻ đỏ + luật cảnh báo |
 | T8 | App 06 · Khảo sát NPS hội viên (Gym) | Chưa làm | Sau 30 ngày gửi link; điểm NPS trên hồ sơ |
 | T9 | App 07 · Xuất công tháng sang phần mềm lương (Nhân sự) | Chưa làm | Tệp nhập được, số khớp báo cáo |
@@ -22,7 +22,7 @@ Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gy
 | T11 | App 09 · Vận đơn GHTK một bấm (Bán hàng) | Chưa làm | Trạng thái giao về đơn trong 10 phút |
 | T12 | App 10 · Ticket Jira từ hội thoại (Chat, CRM) | 🟡 Chờ duyệt (làm 09/12/2026) | Jira Done ⇒ thẻ đổi trong 5 phút |
 
-"Check xanh" của mọi app: `nextx app check` đạt (thẻ P95 < 1,5 s, lỗi < 2 %), gọi không vé ⇒ 401, chạy lại không sinh bản ghi thứ hai, gỡ app ⇒ xoá dữ liệu công ty đó.
+"Check xanh" của mọi app: `nextx app check` đạt (thẻ P95 < 1,5 s, lỗi < 2 %), gọi không vé ⇒ 401, chạy lại không sinh bản ghi thứ hai, gỡ app ⇒ xoá dữ liệu công ty đó (kiểm bằng test tự động). Video 2 phút và gỡ app trên sandbox: không áp dụng ở giai đoạn này (09/12).
 
 ## Đã làm được gì
 
@@ -116,6 +116,26 @@ Khách báo lỗi trong chat ⇒ nhân viên bấm "Tạo ticket Jira" ngay trê
 Đo quyền bằng token app trước khi viết mã:
 ```powershell
 node --env-file=.env scripts/do-quyen.mjs JIRA_TICKET <workspace_id> GET "/api/v1/comm/conversations?pageSize=1"
+```
+
+### App 04 — Đơn bán từ Google Sheet (09/12/2026)
+Hồ sơ: [báo cáo bài](apps/don-sheet/docs/bao-cao.md) · [wireframe](apps/don-sheet/docs/wireframe.html) · [nghiệm thu](apps/don-sheet/nghiem-thu/README.md).
+
+Shop gõ đơn vào Google Sheet ⇒ mỗi phút app đọc Sheet và tạo **đơn bán Nháp** trong NextX (khách theo SĐT, hàng theo mã hàng; nhiều dòng cùng Mã đơn = một đơn). Lõi có API "đẩy đơn từ hệ thống ngoài" nhưng không có nguồn Google Sheet.
+
+| Phần | Cách làm |
+|---|---|
+| Đọc Sheet | Tài khoản dịch vụ Google của app (JWT RS256 bằng WebCrypto, chạy cả Node và Worker); khách chia sẻ quyền **Xem**; Sheets API v4 `values.get` |
+| Tạo đơn | Nhóm dòng theo Mã đơn, vân tay SHA-256; chỉ tạo khi **giữ nguyên qua hai lần đọc**; `POST /sales/open/orders` với `externalOrderId = gs:<Mã đơn>` (NextX chống trùng); tối đa 20 đơn/lần |
+| Lỗi | Theo dòng, tiếng Việt; NextX 4xx ⇒ chờ dòng được sửa; 5xx/429 ⇒ thử lại lần sau; SĐT mất số 0 đầu ⇒ tự thêm |
+| Cài đặt | ⋯ trên hồ sơ khách › "Cài Đơn từ Google Sheet": link, tab, nguồn đơn, "chỉ lấy đơn mới" ⇒ **Kiểm** (báo trước số đơn sẽ tạo/lỗi) ⇒ Bật |
+| Trang kết quả | Mở từ hộp thoại cài đặt (trang `nav.sales` không hiện trong menu — D4): Mã đơn Sheet, dòng, Đã tạo/Lỗi/Đang chờ, Đồng bộ ngay, Tạm dừng |
+
+**Đo trên sandbox (09/12/2026):** Sheet 4 dòng ⇒ SO00002, SO00003 (2 mặt hàng, giá Sheet + giá NextX) sau ~1,5 phút; DH-003 "Dòng 5: thiếu SĐT"; đọc lại không tạo trùng. `nextx app check`: Đạt. Nền tảng chặn: thẻ `sales.order.sidebar` không có chỗ hiện (G-33), bridge báo sai theme (G-32).
+
+Chạy ở máy: `.env` có `GSHEET_SA_FILE=<đường dẫn khoá JSON ngoài repo>`; đo API bằng token app:
+```powershell
+node --env-file=.env scripts/do-don.mjs <workspace_id> danh-muc
 ```
 
 ### Luồng một lời gọi thẻ

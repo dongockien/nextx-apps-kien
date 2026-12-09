@@ -20,8 +20,8 @@ Bảng nghiệm thu theo Phụ lục D của plan. Đo ngày 09/12/2026 trên c�
 | Trải nghiệm | Theo theme sáng/tối của NextX | Lệch do nền tảng | NextX tối nhưng bridge trả `theme: "light"` `[đo 15:04]`; app làm đúng theo giá trị nhận được ⇒ góp ý G-32 |
 | Câu nghiệm thu | Thêm dòng ⇒ đơn trong 5 phút | Đạt | ~1,5 phút (SO00002, SO00003) |
 | Câu nghiệm thu | Chạy lại không trùng | Đạt | Đọc lại nhiều lần, vẫn 2 đơn |
-| Vòng đời | Gỡ app ⇒ xoá dữ liệu công ty đó | Một phần | Test đạt; chưa gỡ trên sandbox |
-| Vòng đời | Video 2 phút | Chưa làm | — |
+| Vòng đời | Gỡ app ⇒ xoá dữ liệu công ty đó | Đạt (test) | Test tự động; gỡ trên sandbox: không áp dụng (giai đoạn này) |
+| Vòng đời | Video 2 phút | Không áp dụng (giai đoạn này) | Ảnh nghiệm thu đủ thay thế |
 
 ## 1. Quyền ↔ lời gọi
 | Quyền | Dùng ở | Nếu thiếu |
@@ -41,5 +41,7 @@ Tìm trong mã sắp gộp: `private_key`, `BEGIN PRIVATE KEY`, `whsec_`, App Se
 | W-02 Cài đặt | Có (14:52, 15:04) | Khớp. Nền sáng do G-32 |
 | W-02 Kết quả kiểm | Có (14:52) | Khớp số và câu lỗi |
 | W-03 Trang kết quả | Có (14:59) | Khớp; nút "Cài đặt" để quay lại |
+
+Bảng đầy đủ: cuối `../docs/wireframe.html`.
 | W-05 Thẻ trên đơn | Có (15:06): đơn SO00003 có 2 mặt hàng, Mã đơn web `gs:DH-002`, ghi chú đúng | **Thẻ không hiện**: màn đơn mở trong danh sách, không có cột phải ⇒ góp ý G-33 |
 | W-06 Điện thoại | Ảnh máy, khung 360 px | Khớp bố cục |

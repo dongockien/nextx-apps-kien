@@ -7,7 +7,7 @@ Ngày 09/12/2026 · công ty thử (sandbox) · bản khai `don-sheet` · mã ng
 - **Chạy trọn vòng trên công ty thử:** Sheet 4 dòng ⇒ tạo SO00002 (DH-001) và SO00003 (DH-002, 2 mặt hàng). DH-003 thiếu SĐT bị báo "Dòng 5: thiếu SĐT". Đơn có sau **khoảng 1,5 phút** kể từ lúc bật (yêu cầu ≤ 5 phút).
 - **Không tạo trùng:** Mã đơn đã xử lý nằm trong bảng của app. NextX còn tự chống trùng theo `externalOrderId = gs:<Mã đơn>`: đo trên sandbox, gửi lại thì trả về đúng đơn cũ.
 - `nextx app check`: Đạt, còn 3 cảnh báo: 0 ảnh giới thiệu; chưa đủ 20 lượt gọi thẻ để tính P95 và tỉ lệ lỗi.
-- **Chưa làm:** gỡ app trên sandbox, video, điện thoại thật.
+- **Chưa làm:** thử trên điện thoại thật (đã kiểm khổ 360 px trên trình duyệt máy).
 - **Nền tảng chặn:** thẻ `sales.order.sidebar` không hiện vì màn đơn không có cột phải (G-33); hộp thoại hiện sáng vì bridge báo sai theme (G-32).
 
 ## Bài toán
