@@ -164,9 +164,16 @@ export const baoSlack: AppDef = {
 
   async onEvent(ev: WebhookEvent, ws, d) {
     if (ev.type !== 'message.received') return
-    const m = ((ev as unknown as { data?: { object?: TinNhan } }).data?.object ?? {}) as TinNhan
+    const data = (ev as unknown as { data?: Record<string, unknown> }).data ?? {}
+    // Tài liệu: thân tin ở data.object; chấp nhận cả data phẳng để không bỏ sót.
+    const m = ((data.object && typeof data.object === 'object' ? data.object : data) ?? {}) as TinNhan
+    if (!m.messageId) {
+      // Chỉ ghi TÊN trường (không giá trị) để biết hình dạng sự kiện thật.
+      d.log('warn', 'tin nhắn thiếu messageId, bỏ qua', { app: d.app, ws, event: ev.id, keys: Object.keys(m).join(',') || '(rỗng)', dataKeys: Object.keys(data).join(',') })
+      return
+    }
     await xuLyTin(d, ws, m)
-    d.log('info', 'tin nhắn đã xử lý', { app: d.app, ws, msg: m.messageId })
+    d.log('info', 'tin nhắn đã xử lý', { app: d.app, ws, message_id: m.messageId })
   },
 
   routes(r, d) {
@@ -189,7 +196,7 @@ ${thieuKhoa ? '<p class="err">Máy chủ app chưa cấu hình khoá mã hoá �
 <input id="gc" type="number" min="0" max="1440" value="${s.gianCachPhut}">
 <label><input id="nd" type="checkbox" style="width:auto;min-height:0" ${s.kemNoiDung ? 'checked' : ''}> Kèm nội dung tin (tối đa ${MAX_NOI_DUNG} ký tự)</label>
 <button id="luu">Lưu</button> <button id="thu" ${s.slackEnc ? '' : 'disabled'}>Gửi tin thử</button> <span id="tb" class="muted" role="status"></span>
-<h3>10 lượt gần nhất</h3>
+<h3 style="margin-top:1.5rem">10 lượt gần nhất</h3>
 ${log.length ? `<table><tr><th>Lúc</th><th>Kết quả</th></tr>${log.map((x) => `<tr><td>${esc(ngayGio(x.luc))}</td><td>${esc(KET_QUA[x.ket_qua] ?? x.ket_qua)}</td></tr>`).join('')}</table>` : '<p class="muted">Chưa có tin nhắn nào.</p>'}`, `
 var tb = document.getElementById('tb')
 function bao(t, loi) { tb.textContent = t; tb.className = loi ? 'err' : 'muted' }

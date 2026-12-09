@@ -9,7 +9,7 @@
   "dataNotes": [
     { "vi": "Lưu URL Slack (mã hoá) và kết quả từng lượt báo; không lưu nội dung tin nhắn", "en": "Stores the Slack URL (encrypted) and per-message results; never stores message text" }
   ],
-  "auth": { "scopes": ["crm.contacts.view", "comm.conversations.view"] },
+  "auth": { "scopes": ["crm.contacts.view", "comm.conversations.handle"] },
   "webhooks": { "url": "https://apps-kien.example.com/bs/webhooks", "events": ["message.received"] },
   "extensions": [
     {
@@ -17,6 +17,12 @@
       "surface": "settings.app",
       "title": { "vi": "Báo Slack khách VIP", "en": "VIP Slack alerts" },
       "url": "https://apps-kien.example.com/bs/settings"
+    },
+    {
+      "type": "action",
+      "surface": "crm.contact.more",
+      "label": { "vi": "Cài báo Slack khách VIP", "en": "VIP Slack alert settings" },
+      "opens": { "kind": "modal", "url": "https://apps-kien.example.com/bs/settings", "size": "md" }
     }
   ],
   "settings": { "url": "https://apps-kien.example.com/bs/settings" },
