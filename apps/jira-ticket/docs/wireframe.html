@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe — App 10 · Ticket Jira từ hội thoại</title><style>
+  :root { --nen:#fff; --chu:#1a1a1a; --mo:#5f6368; --vien:#d0d4d9; --nhan:#16a34a; --tim:#7c3aed; --do:#c62828;
+          --nx-nen:#05080d; --nx-the:#0e141b; --nx-vien:#232b35; --nx-chu:#e6e9ee; --nx-mo:#8b96a3; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--chu); background:var(--nen) }
+  .trang { max-width:1240px; margin:0 auto; padding:24px }
+  h1 { font-size:24px; margin:0 0 4px } h2 { font-size:19px; margin:32px 0 8px; border-bottom:1px solid var(--vien); padding-bottom:4px }
+  .meta { color:var(--mo); font-size:13px }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0 }
+  th,td { border:1px solid var(--vien); padding:6px 8px; text-align:left; vertical-align:top }
+  th { background:#f4f5f7 }
+  .chu-giai { display:flex; gap:20px; flex-wrap:wrap; font-size:13px; margin:8px 0 16px }
+  .chu-giai span { display:inline-flex; align-items:center; gap:6px }
+  .mau { width:28px; height:16px; display:inline-block; border-radius:3px }
+  .hinh { margin:20px 0 28px; break-inside:avoid }
+  .chu-thich { font-size:13px; color:var(--mo); margin-top:6px }
+  .chu-thich b { color:var(--chu) }
+  .hai-cot { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+  @media (max-width:900px){ .hai-cot { grid-template-columns:1fr } }
+
+  /* Vỏ NextX (giữ nguyên, không phải của app) */
+  .nx { background:var(--nx-nen); color:var(--nx-chu); border-radius:8px; overflow:hidden; font-size:13px; position:relative }
+  .nx-top { height:40px; display:flex; align-items:center; gap:16px; padding:0 14px; border-bottom:1px solid var(--nx-vien) }
+  .nx-logo { font-weight:700 } .nx-pill { background:#123a24; color:#7ee2a3; font-size:10px; padding:2px 6px; border-radius:4px }
+  .nx-menu span { color:var(--nx-mo); margin-right:14px }
+  .nx-than { padding:14px; min-height:120px }
+  .nx-ho-so { background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:12px; display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap }
+  .nx-nut { border:1px solid var(--nx-vien); border-radius:6px; padding:4px 10px; color:var(--nx-chu); white-space:nowrap }
+  .nx-nut.xanh { background:#16a34a; border-color:#16a34a }
+  .nx-menu-mo { position:absolute; background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:6px 0; width:260px; box-shadow:0 6px 20px #0008 }
+  .nx-menu-mo .muc { padding:6px 12px } .nx-menu-mo .phu { color:var(--nx-mo); font-size:12px }
+  .nx-menu-mo .tieu { padding:4px 12px; color:var(--nx-mo); font-size:12px }
+  .nx-phu { position:absolute; inset:40px 0 0 0; background:#0009 }
+  .nx-hop { position:relative; margin:18px auto; width:min(560px,92%); background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:10px; overflow:hidden }
+  .nx-hop-dau { padding:10px 14px; font-weight:600; display:flex; justify-content:space-between; border-bottom:1px solid var(--nx-vien) }
+
+  /* Phần của app (mới) */
+  .app { outline:2px dashed var(--nhan); outline-offset:-2px }
+  .nhung { background:#fff; color:#1a1a1a; padding:14px; position:relative;
+           background-image:repeating-linear-gradient(135deg,transparent 0 14px,rgba(124,58,237,.05) 14px 28px) }
+  .nhung h3 { margin:0 0 2px; font-size:15px } .nhung .mo { color:#5f6368; font-size:12px }
+  .nhung label { display:block; font-size:12px; margin:8px 0 3px; font-weight:600 }
+  .nhung .o { border:1px solid #c9ced6; border-radius:6px; padding:6px 8px; font-size:12px; background:#fff; color:#80868b }
+  .nhung .o.co { color:#1a1a1a }
+  .nhung .nut { display:inline-block; background:#10b981; color:#fff; border-radius:6px; padding:7px 12px; font-size:12px; font-weight:600; min-height:32px }
+  .nhung .nut.tat { opacity:.45 }
+  .nhung .loi { color:var(--do); font-size:12px }
+  .nhung table { font-size:12px } .nhung th { background:#f1f3f4 }
+  .so { display:inline-flex; width:18px; height:18px; border-radius:50%; background:var(--do); color:#fff; font-size:11px; align-items:center; justify-content:center; font-weight:700; margin-right:4px }
+
+  .dien-thoai { width:360px; border:8px solid #222; border-radius:22px; overflow:hidden; margin:0 auto }
+  .dien-thoai .nx-hop { width:100%; margin:0; border-radius:0 }
+
+  .slack { background:#fff; border:1px solid var(--vien); border-radius:8px; padding:12px 16px; font-size:14px }
+  .slack .ten { font-weight:700 } .slack .app-nhan { font-size:10px; background:#eee; padding:1px 4px; border-radius:3px; margin:0 4px }
+  .slack .trich { border-left:4px solid #ddd; padding-left:8px; color:#333; margin-top:2px }
+
+  @media print { .hinh { break-before:page } .nx,.nhung { -webkit-print-color-adjust:exact; print-color-adjust:exact } }
+
+  .nx-chat { display:grid; grid-template-columns:150px 1fr 230px; min-height:260px }
+  .nx-ds { border-right:1px solid var(--nx-vien); padding:8px } .nx-ds div { padding:6px; border-radius:6px; color:var(--nx-mo) } .nx-ds .chon { background:#10301f; color:var(--nx-chu) }
+  .nx-tin { padding:10px; display:flex; flex-direction:column; gap:8px } .bong { background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:12px; padding:6px 10px; max-width:80% } .bong.nv { align-self:flex-end; background:#14532d; border-color:#14532d }
+  .nx-phai { border-left:1px solid var(--nx-vien); padding:8px; display:flex; flex-direction:column; gap:8px }
+  .the { background:var(--nx-the); border:1px solid var(--nx-vien); border-radius:8px; padding:8px; font-size:12px }
+  .the .dau { display:flex; gap:6px; align-items:center; color:var(--nx-mo); margin-bottom:6px } .the .dau b { color:var(--nx-chu) }
+  .the .rong { color:var(--nx-mo); text-align:center; padding:6px 0 } .the .kv { display:flex; justify-content:space-between }
+  .huy { display:inline-block; background:#1c2236; border-radius:999px; padding:1px 8px; font-size:11px } .huy.xanh { background:#10301f; color:#6ee7b7 }
+  .nut-nx { display:inline-block; background:#22c55e; color:#052e16; border-radius:6px; padding:4px 10px; font-weight:600; margin-top:6px } .nut-nx.phu { background:transparent; color:var(--nx-chu); border:1px solid var(--nx-vien) }
+  .toi { background:#0f1320; color:#f1f5f9; background-image:none } .toi .o { background:#151a2b; border-color:#334; color:#cbd5e1 } .toi .mo { color:#94a3b8 }
+  .banner { border:1px solid #14532d; background:#0d2a1c; border-radius:8px; padding:8px; font-size:12px }
+  .xam { background:repeating-linear-gradient(90deg,#1c2236 0 40%,#151a2b 40% 100%); height:10px; border-radius:4px; margin:4px 0 }
+</style></head><body><div class="trang">
+<h1>Wireframe — App 10 · Ticket Jira từ hội thoại</h1>
+<p class="meta">09/12/2026 · vẽ theo cách mục 8 tài liệu wireframe nền tảng · <b>vẽ sau khi chạy được</b> (lệch quy trình: định vẽ trước nhưng viết mã trước) · đối chiếu ảnh sandbox ở bảng cuối</p>
+<div class="chu-giai"><span><i class="mau" style="background:var(--nx-nen)"></i>Vỏ NextX (giữ nguyên)</span><span><i class="mau" style="outline:2px dashed var(--nhan)"></i>Phần app thêm</span><span><i class="mau" style="background:#0f1320"></i>Trang trong khung, bộ UI NextX</span></div>
+<h2>Luồng</h2>
+<p>Khách báo lỗi trong chat ⇒ nhân viên mở khung phải hội thoại ⇒ thẻ "Ticket Jira" ⇒ <b>Tạo ticket Jira</b> ⇒ hộp thoại điền sẵn ⇒ <b>Tạo ticket</b> ⇒ Jira có ticket, hội thoại có 3 trường app, dòng thời gian khách có sự kiện (nếu hội thoại gắn khách) ⇒ thẻ hiện trạng thái Jira.</p>
+<h2>Thẻ trên hội thoại — 4 trạng thái</h2>
+<div class="hinh"><h3>W-01 · Thẻ đang tải (NextX vẽ khung xám, app chưa trả lời)</h3><div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>Hôm nay</span><span>Khách hàng</span><span style="color:#7ee2a3">Tin nhắn</span></span></div>
+<div class="nx-chat"><div class="nx-ds"><div class="chon">Cao Văn Hùng</div><div>Hoàng Văn Nam</div><div>Vũ Anh Tuấn</div></div>
+<div class="nx-tin"><div class="bong">Shop có kết nối được TikTok Shop không?</div><div class="bong nv">Dạ hiện bên em chưa hỗ trợ…</div><div class="bong">À vậy để mình tìm hiểu thêm.</div></div>
+<div class="nx-phai"><div style="color:var(--nx-mo)">Chi tiết hội thoại</div><div class="the app"><div class="dau"><span class="huy xanh">TJ</span><b>Ticket Jira từ hội thoại</b></div><div class="xam"></div><div class="xam" style="width:70%"></div></div><div class="the" style="color:var(--nx-mo)">Khách đến từ · Lịch hẹn…</div></div></div></div><div class="chu-thich">NextX tự vẽ. App trả lời trong 2,5 giây, quá giờ thì trả thẻ lỗi.</div></div>
+<div class="hinh"><h3>W-02 · Rỗng — chưa nối Jira</h3><div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>Hôm nay</span><span>Khách hàng</span><span style="color:#7ee2a3">Tin nhắn</span></span></div>
+<div class="nx-chat"><div class="nx-ds"><div class="chon">Cao Văn Hùng</div><div>Hoàng Văn Nam</div><div>Vũ Anh Tuấn</div></div>
+<div class="nx-tin"><div class="bong">Shop có kết nối được TikTok Shop không?</div><div class="bong nv">Dạ hiện bên em chưa hỗ trợ…</div><div class="bong">À vậy để mình tìm hiểu thêm.</div></div>
+<div class="nx-phai"><div style="color:var(--nx-mo)">Chi tiết hội thoại</div><div class="the app"><div class="dau"><span class="huy xanh">TJ</span><b>Ticket Jira từ hội thoại</b></div><div class="rong">Chưa nối Jira — quản trị viên mở hồ sơ một khách › ⋯ › "Cài Ticket Jira".</div></div><div class="the" style="color:var(--nx-mo)">Khách đến từ · Lịch hẹn…</div></div></div></div><div class="chu-thich">Không đặt nút mở cài đặt trên thẻ: hộp thoại mở từ nút thẻ không có bridge (G-26).</div></div>
+<div class="hinh"><h3>W-03 · Rỗng — đã nối, hội thoại chưa có ticket</h3><div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>Hôm nay</span><span>Khách hàng</span><span style="color:#7ee2a3">Tin nhắn</span></span></div>
+<div class="nx-chat"><div class="nx-ds"><div class="chon">Cao Văn Hùng</div><div>Hoàng Văn Nam</div><div>Vũ Anh Tuấn</div></div>
+<div class="nx-tin"><div class="bong">Shop có kết nối được TikTok Shop không?</div><div class="bong nv">Dạ hiện bên em chưa hỗ trợ…</div><div class="bong">À vậy để mình tìm hiểu thêm.</div></div>
+<div class="nx-phai"><div style="color:var(--nx-mo)">Chi tiết hội thoại</div><div class="the app"><div class="dau"><span class="huy xanh">TJ</span><b>Ticket Jira từ hội thoại</b></div><div class="rong">Hội thoại này chưa có ticket Jira</div><span class="nut-nx">Tạo ticket Jira</span></div><div class="the" style="color:var(--nx-mo)">Khách đến từ · Lịch hẹn…</div></div></div></div><div class="chu-thich"><b>Đã chụp sandbox 09/12.</b></div></div>
+<div class="hinh"><h3>W-04 · Có dữ liệu — ticket mới nhất + trạng thái Jira</h3><div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>Hôm nay</span><span>Khách hàng</span><span style="color:#7ee2a3">Tin nhắn</span></span></div>
+<div class="nx-chat"><div class="nx-ds"><div class="chon">Cao Văn Hùng</div><div>Hoàng Văn Nam</div><div>Vũ Anh Tuấn</div></div>
+<div class="nx-tin"><div class="bong">Shop có kết nối được TikTok Shop không?</div><div class="bong nv">Dạ hiện bên em chưa hỗ trợ…</div><div class="bong">À vậy để mình tìm hiểu thêm.</div></div>
+<div class="nx-phai"><div style="color:var(--nx-mo)">Chi tiết hội thoại</div><div class="the app"><div class="dau"><span class="huy xanh">TJ</span><b>Ticket Jira từ hội thoại</b></div><div class="kv"><span>Ticket</span><b>KAN-4</b></div><div class="kv"><span>Tạo lúc</span><b>09/12/2026 11:20</b></div><div style="margin:4px 0">[TikTok Bán hàng (mẫu)] Cao Văn Hùng: À vậy để mình tìm hiểu thêm.</div><span class="huy">To Do</span><br><span class="nut-nx phu">Mở KAN-4 trên Jira</span><br><span class="nut-nx">Tạo ticket Jira</span></div><div style="font-size:11px;color:var(--nx-mo)">DỮ LIỆU TỪ ỨNG DỤNG: Ticket Jira · Trạng thái Jira</div><div class="the" style="color:var(--nx-mo)">Khách đến từ · Lịch hẹn…</div></div></div></div><div class="chu-thich">Trạng thái đọc từ Jira, nhớ 60 giây; đổi ⇒ ghi lại trường "Trạng thái Jira" trên hội thoại (lọc được). Có ticket cũ ⇒ bảng "Ticket trước". <b>Đã chụp sandbox.</b></div></div>
+<div class="hinh"><h3>W-05 · Lỗi — Jira không trả lời / quá giờ</h3><div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span><span class="nx-menu"><span>Hôm nay</span><span>Khách hàng</span><span style="color:#7ee2a3">Tin nhắn</span></span></div>
+<div class="nx-chat"><div class="nx-ds"><div class="chon">Cao Văn Hùng</div><div>Hoàng Văn Nam</div><div>Vũ Anh Tuấn</div></div>
+<div class="nx-tin"><div class="bong">Shop có kết nối được TikTok Shop không?</div><div class="bong nv">Dạ hiện bên em chưa hỗ trợ…</div><div class="bong">À vậy để mình tìm hiểu thêm.</div></div>
+<div class="nx-phai"><div style="color:var(--nx-mo)">Chi tiết hội thoại</div><div class="the app"><div class="dau"><span class="huy xanh">TJ</span><b>Ticket Jira từ hội thoại</b></div><div class="loi" style="color:#f87171">Không lấy được dữ liệu — thử lại sau</div><span class="nut-nx phu">Thử lại</span></div><div class="the" style="color:var(--nx-mo)">Khách đến từ · Lịch hẹn…</div></div></div></div><div class="chu-thich">Đọc trạng thái lỗi từng ticket ⇒ badge vàng "To Do (chưa cập nhật)" thay vì lỗi cả thẻ.</div></div>
+<div class="hinh"><h3>W-06 · Hộp thoại tạo ticket (mở từ nút thẻ)</h3><div class="nx" style="min-height:330px"><div class="nx-top"><span class="nx-logo">nextX</span></div><div class="nx-phu"></div><div class="nx-hop app"><div class="nx-hop-dau"><span>Ticket Jira</span><span>×</span></div><div class="nhung toi"><h3>Tạo ticket Jira</h3><div class="mo">Vào project <b>KAN</b> · loại <b>Task</b> · ten-cong-ty.atlassian.net</div><label>Tiêu đề (bắt buộc, tối đa 200 ký tự)</label><div class="o co">[Zalo cá nhân (mẫu)] Hoàng Văn Nam: Kết nối kênh bị gián đoạn lúc 15:45</div><label>Mô tả (đã điền sẵn 5 tin gần nhất — xoá bớt thông tin không cần gửi sang Jira)</label><div class="o co" style="height:70px">Khách: Hoàng Văn Nam · kênh Zalo cá nhân (mẫu)<br>Trích hội thoại: …</div><br><span class="nut">Tạo ticket</span></div></div></div><div class="chu-thich">Bộ giao diện NextX gắn cả khi không có bridge. Bấm hai lần ⇒ một ticket (khoá chống trùng). Lỗi ⇒ câu đỏ cạnh nút: sai token, không có quyền tạo trong KAN, Jira bận. <b>Đã chụp sandbox.</b></div></div>
+<div class="hinh"><h3>W-07 · Đã tạo</h3><div class="nx" style="min-height:330px"><div class="nx-top"><span class="nx-logo">nextX</span></div><div class="nx-phu"></div><div class="nx-hop app"><div class="nx-hop-dau"><span>Ticket Jira</span><span>×</span></div><div class="nhung toi"><h3>Tạo ticket Jira</h3><div class="banner">Đã tạo <u>KAN-5</u>. Mã ticket đã ghi lên hội thoại.</div><p class="mo">Bấm × ở góc trên để đóng, rồi tải lại hội thoại để thẻ hiện ticket mới.</p></div></div></div><div class="chu-thich">Không bridge ⇒ không có toast/đóng: ẩn nút Đóng, hướng dẫn ×. <b>Đã chụp sandbox.</b></div></div>
+<div class="hinh"><h3>W-08 · Cài đặt (⋯ trên hồ sơ khách › Cài Ticket Jira)</h3><div class="nx" style="min-height:330px"><div class="nx-top"><span class="nx-logo">nextX</span></div><div class="nx-phu"></div><div class="nx-hop app"><div class="nx-hop-dau"><span>Cài Ticket Jira</span><span>×</span></div><div class="nhung"><h3>Nối Jira Cloud</h3><label>Site Jira</label><div class="o co">ten-cong-ty.atlassian.net</div><label>Email tài khoản Jira</label><div class="o co">it@cong-ty.vn</div><label>API token (đang dùng: …F6DD; để trống nếu giữ nguyên)</label><div class="o"></div><label>Project key</label><div class="o co">KAN</div><label>Loại ticket</label><div class="o co">Task</div><br><span class="nut">Kiểm kết nối và lưu</span> <span class="mo">Đã nối project kien-test</span></div></div></div><div class="chu-thich">Lưu = gọi Jira kiểm project + loại ticket trước. Token mã hoá, chỉ hiện 4 ký tự cuối. <b>Đã chụp sandbox.</b></div></div>
+<div class="hinh"><h3>W-09 · Thẻ trên hồ sơ khách</h3><div class="nx"><div class="nx-top"><span class="nx-logo">nextX</span></div><div class="nx-than"><div style="width:260px"><div class="the app"><div class="dau"><span class="huy xanh">TJ</span><b>Ticket Jira từ hội thoại</b></div><div class="kv"><span>Ticket</span><b>KAN-6</b></div><span class="huy">In Progress</span><br><span class="nut-nx phu">Mở KAN-6 trên Jira</span><div style="margin-top:6px;color:var(--nx-mo)">Ticket trước: KAN-3 · Done · 01/12/2026</div></div></div></div></div><div class="chu-thich">Chỉ hiện khi hội thoại đã gắn khách CRM. 11/11 hội thoại mẫu chưa gắn khách ⇒ <b>chưa chụp</b>.</div></div>
+<div class="hinh"><h3>W-10 · Điện thoại 360 px — hộp thoại tạo ticket</h3><div class="dien-thoai"><div class="nx-hop app"><div class="nx-hop-dau"><span>Ticket Jira</span><span>×</span></div><div class="nhung toi"><h3>Tạo ticket Jira</h3><label>Tiêu đề</label><div class="o co">[Zalo] Hoàng Văn Nam: Kết nối…</div><label>Mô tả</label><div class="o co" style="height:60px">Trích hội thoại…</div><br><span class="nut" style="min-height:44px;line-height:30px">Tạo ticket</span></div></div></div><div class="chu-thich">Ô nhập rộng 100%, nút cao 44 px. Thẻ khai <code>mobile</code>. <b>Chưa chụp điện thoại thật.</b></div></div>
+<h2>Đối chiếu ảnh sandbox (09/12)</h2>
+<table><tr><th>Hình</th><th>Ảnh</th><th>Lệch</th></tr>
+<tr><td>W-03</td><td>Có</td><td>Không</td></tr>
+<tr><td>W-04</td><td>Có (KAN-4)</td><td>Không</td></tr>
+<tr><td>W-06, W-07</td><td>Có (KAN-5, sau khi gắn bộ UI)</td><td>Bản đầu không có bộ UI (nền trắng, nút xám) — đã sửa trong khung dùng chung</td></tr>
+<tr><td>W-04 (Done)</td><td>Có (KAN-4 Done ~18 s)</td><td>Trường Link Jira đẩy rộng khung phải ⇒ đã bỏ</td></tr>
+<tr><td>W-08</td><td>Có</td><td>Bản đầu báo "project undefined" — đã sửa</td></tr>
+<tr><td>W-01, W-02, W-05</td><td>Chưa</td><td>—</td></tr>
+<tr><td>W-09, W-10</td><td>Chưa</td><td>Hội thoại mẫu không gắn khách; chưa thử điện thoại</td></tr></table>
+</div></body></html>

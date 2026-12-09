@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developers.nextx.vn/schema/app/v1.json",
+  "app": "ticket-jira",
+  "version": "0.1.0",
+  "type": "private",
+  "pricing": { "model": "free" },
+  "name": { "vi": "Ticket Jira từ hội thoại", "en": "Jira tickets from chats" },
+  "tagline": { "vi": "Khách báo lỗi trong chat ⇒ một bấm tạo ticket Jira, xem trạng thái ngay", "en": "Turn a customer chat into a Jira ticket in one click and see its status in NextX" },
+  "dataNotes": [
+    { "vi": "Lưu kết nối Jira (API token mã hoá) và mã ticket gắn với hội thoại, khách; không lưu nội dung tin nhắn", "en": "Stores the Jira connection (encrypted API token) and ticket keys per conversation and contact; never stores message text" }
+  ],
+  "auth": { "scopes": ["comm.conversations.view", "comm.conversations.handle", "crm.contacts.view", "crm.contacts.edit"] },
+  "data": {
+    "fields": [
+      { "on": "comm.conversation", "key": "jira_ticket", "type": "string", "label": { "vi": "Ticket Jira", "en": "Jira ticket" }, "filterable": true },
+      { "on": "comm.conversation", "key": "jira_trang_thai", "type": "string", "label": { "vi": "Trạng thái Jira", "en": "Jira status" }, "filterable": true }
+    ]
+  },
+  "webhooks": { "url": "https://apps-kien.example.com/jt/webhooks", "events": [] },
+  "extensions": [
+    {
+      "type": "card",
+      "surface": "chat.conversation.sidebar",
+      "title": { "vi": "Ticket Jira", "en": "Jira tickets" },
+      "fetch": "https://apps-kien.example.com/jt/cards/conversation",
+      "mobile": true
+    },
+    {
+      "type": "card",
+      "surface": "crm.contact.sidebar",
+      "title": { "vi": "Ticket Jira", "en": "Jira tickets" },
+      "fetch": "https://apps-kien.example.com/jt/cards/contact",
+      "mobile": true
+    },
+    {
+      "type": "page",
+      "surface": "settings.app",
+      "title": { "vi": "Ticket Jira", "en": "Jira tickets" },
+      "url": "https://apps-kien.example.com/jt/settings"
+    },
+    {
+      "type": "action",
+      "surface": "crm.contact.more",
+      "label": { "vi": "Cài Ticket Jira", "en": "Jira ticket settings" },
+      "opens": { "kind": "modal", "url": "https://apps-kien.example.com/jt/settings", "size": "md" }
+    }
+  ],
+  "settings": { "url": "https://apps-kien.example.com/jt/settings" },
+  "embed": { "origins": ["https://apps-kien.example.com"], "bridge": 2 },
+  "support": { "email": "support@example.com", "privacy": "https://apps-kien.example.com/privacy" }
+}

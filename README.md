@@ -2,7 +2,7 @@
 
 Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gym, Chat, Nhân sự), làm ở vai **đối tác bên ngoài**: chỉ dùng tài liệu công khai ([developers.nextx.vn](https://developers.nextx.vn)), SDK `@nextxai/sdk`, CLI `@nextxai/cli` và công ty thử trên **sandbox**. Một dịch vụ chạy mọi app; mỗi app một OAuth client.
 
-> Trạng thái: **khung dùng chung (T2) + App Bridge v2 + App 03 Báo Slack khách VIP (chạy trọn trên sandbox 09/12/2026)**. App 01 và App 05 bỏ vì trùng tính năng có sẵn của lõi NextX; tiếp theo chọn app không trùng lõi.
+> Trạng thái: **khung dùng chung (T2) + App Bridge v2 + App 03 Báo Slack khách VIP + App 10 Ticket Jira từ hội thoại (cả hai chạy trọn trên sandbox 09/12/2026)**. App 01 và App 05 bỏ vì trùng tính năng có sẵn của lõi NextX; tiếp theo chọn app không trùng lõi.
 
 ## Tiến độ
 
@@ -20,7 +20,7 @@ Mười ứng dụng mở rộng cho nền tảng **NextX** (CRM, Bán hàng, Gy
 | T9 | App 07 · Xuất công tháng sang phần mềm lương (Nhân sự) | Chưa làm | Tệp nhập được, số khớp báo cáo |
 | T10 | App 08 · InBody vào hồ sơ hội viên (Gym) | Chưa làm | Đo xong ⇒ 2 phút sau có dòng mới |
 | T11 | App 09 · Vận đơn GHTK một bấm (Bán hàng) | Chưa làm | Trạng thái giao về đơn trong 10 phút |
-| T12 | App 10 · Ticket Jira từ hội thoại (Chat, CRM) | Chưa làm | Jira Done ⇒ thẻ đổi trong 5 phút |
+| T12 | App 10 · Ticket Jira từ hội thoại (Chat, CRM) | 🟡 Chờ duyệt (làm 09/12/2026) | Jira Done ⇒ thẻ đổi trong 5 phút |
 
 "Check xanh" của mọi app: `nextx app check` đạt (thẻ P95 < 1,5 s, lỗi < 2 %), gọi không vé ⇒ 401, chạy lại không sinh bản ghi thứ hai, gỡ app ⇒ xoá dữ liệu công ty đó.
 
@@ -97,6 +97,27 @@ Sandbox chỉ có kênh chat mẫu nên không sinh được `message.received` 
 node --env-file=.env scripts/gui-tin-thu.mjs <crmContactId> "nội dung tin"   # ký bằng BAO_SLACK_WEBHOOK_SECRET, gửi tới app đang chạy
 ```
 
+### App 10 — Ticket Jira từ hội thoại (09/12/2026)
+Hồ sơ: [báo cáo bài](apps/jira-ticket/docs/bao-cao.md) · [wireframe](apps/jira-ticket/docs/wireframe.html) · [nghiệm thu](apps/jira-ticket/nghiem-thu/README.md).
+
+Khách báo lỗi trong chat ⇒ nhân viên bấm "Tạo ticket Jira" ngay trên khung phải hội thoại ⇒ ticket vào Jira Cloud của công ty, mã ticket và trạng thái Jira hiện trên hội thoại và hồ sơ khách. Lõi NextX không có chiều này (chỉ có nhập Jira vào Văn phòng).
+
+| Phần | Cách làm |
+|---|---|
+| Thẻ hội thoại | `chat.conversation.sidebar`: rỗng / ticket mới nhất + trạng thái Jira (nhớ 60 s) / các ticket trước |
+| Thẻ hồ sơ khách | `crm.contact.sidebar`: ticket của khách (khi hội thoại đã gắn khách CRM) |
+| Tạo ticket | Hộp thoại điền sẵn tiêu đề + 8 tin gần nhất (bỏ ghi chú nội bộ) ⇒ `POST /rest/api/3/issue` (ADF, nhãn `nextx`); khoá chống tạo trùng |
+| Ghi về NextX | Trường app `app.ticket-jira.jira_ticket / jira_trang_thai` trên hội thoại (lọc được); sự kiện dòng thời gian khách |
+| Cài đặt | ⋯ trên hồ sơ khách › "Cài Ticket Jira": site `*.atlassian.net` (chặn địa chỉ khác), email, API token (mã hoá AES-GCM), project key, loại ticket — Lưu = kiểm kết nối thật |
+| Hộp thoại từ nút thẻ | NextX không gắn `nx_origin` (không có bridge) ⇒ thẻ ký vé ngắn hạn 15 phút `{ws, uid, conv}` vào URL nút |
+
+**Đo trên sandbox (09/12/2026):** token app ghi được `app-fields` và `app-events` (openapi ghi chỉ `api_key`); tạo KAN-4, KAN-5 từ hai hội thoại mẫu; thẻ đổi sang mã ticket + "To Do"; Jira có đủ tiêu đề, mô tả, nhãn; chuyển Done trên Jira ⇒ thẻ hiện Done sau ~18 giây. `nextx app check`: Đạt.
+
+Đo quyền bằng token app trước khi viết mã:
+```powershell
+node --env-file=.env scripts/do-quyen.mjs JIRA_TICKET <workspace_id> GET "/api/v1/comm/conversations?pageSize=1"
+```
+
 ### Luồng một lời gọi thẻ
 ```mermaid
 sequenceDiagram
@@ -138,7 +159,7 @@ App `mau` chỉ để kiểm khung, không tính vào 10 app.
 Cần Node ≥ 20, `@nextxai/cli` (`npm i -g @nextxai/cli`), đã `nextx login --sandbox`.
 ```powershell
 npm ci
-npm run check                      # kiểm kiểu + 61 test
+npm run check                      # kiểm kiểu + 78 test
 Copy-Item .env.example .env        # điền khoá app; nhập bí mật bằng Read-Host -AsSecureString, không dán vào chat/log
 npm run dev                        # http://127.0.0.1:3000 ; /health liệt kê app có đủ khoá
 ```

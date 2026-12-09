@@ -149,7 +149,7 @@ export function cardRoute(d: AppDeps, build: (req: CardRequest) => Promise<Card>
     const started = Date.now()
     try {
       const out = await withTimeout(build({ ticket, recordId: rec, body }), budgetMs)
-      d.log('info', 'thẻ', { app: d.app, tid, ws: ticket.ws, ms: Date.now() - started })
+      d.log('info', 'thẻ', { app: d.app, tid, ws: ticket.ws, ms: Date.now() - started, keys: Object.keys(body).join(','), ctx: Object.keys(ticket).join(',') })
       return c.json(out)
     } catch (e) {
       d.log('error', 'thẻ lỗi', { app: d.app, tid, ws: ticket.ws, ms: Date.now() - started, err: (e as Error).message })
@@ -239,7 +239,8 @@ export function pageRoute(d: AppDeps, render: (req: PageRequest) => Promise<stri
   return async (c: Context) => {
     const raw = rawPageTicket(c)
     if (!raw) {
-      d.log('info', 'trang: khởi động bridge', { app: d.app, path: c.req.path })
+      // Chỉ ghi TÊN tham số (không giá trị) để biết NextX gắn gì lên URL (nx_origin…).
+      d.log('info', 'trang: khởi động bridge', { app: d.app, path: c.req.path, q: Object.keys(c.req.queries()).join(',') || '(không)' })
       return c.html(BOOT_HTML, 200, NO_STORE)
     }
     let ticket: ContextTicket

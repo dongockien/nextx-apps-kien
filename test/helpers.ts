@@ -55,6 +55,8 @@ export interface FakeOpts {
   missingContact?: boolean
   /** Mã HTTP Slack trả về; 'neterr' = lỗi mạng. Mặc định 200. */
   slackStatus?: number | 'neterr'
+  /** Trả lời thêm cho đường khác (Jira giả, hội thoại…); undefined ⇒ đi tiếp luồng mặc định. */
+  extra?: (url: string, init?: RequestInit) => Response | undefined | Promise<Response | undefined>
 }
 
 /** fetch giả lập NextX + Slack: cấp token theo công ty, trả hồ sơ khách, nhận tin Slack. Ghi lại mọi lời gọi. */
@@ -65,6 +67,10 @@ export function fakeNextx(opts: FakeOpts = {}) {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const req = input instanceof Request ? input : null
     calls.push({ url, init: init ?? (req ? { method: req.method, headers: req.headers } : undefined) })
+    if (opts.extra) {
+      const r = await opts.extra(url, init)
+      if (r) return r
+    }
     if (url.endsWith('/api/v1/iam/oauth2/token')) {
       const ws = new URLSearchParams(String(init?.body)).get('workspace_id')
       return Response.json({ access_token: `tok-${ws}-${++n}`, expires_in: 3600 })

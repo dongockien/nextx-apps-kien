@@ -31,6 +31,11 @@ export const BOOT_HTML = `<!doctype html><html lang="vi"><head><meta charset="ut
     m.textContent = (e && e.code === 'not_embedded')
       ? 'Trang này chỉ mở được từ bên trong NextX.'
       : 'Không mở được trang ứng dụng — đóng lại rồi mở lại từ NextX.'
+    // Chẩn đoán (không lộ giá trị): tên tham số trên URL, có nằm trong khung không, mã lỗi SDK.
+    var p = document.createElement('p'); p.style.fontSize = '12px'
+    p.textContent = 'Chẩn đoán: tham số=' + (Array.from(new URLSearchParams(location.search).keys()).join(',') || '(không)')
+      + ' · trong khung=' + (window.parent !== window) + ' · lỗi=' + ((e && (e.code || e.message)) || '?')
+    document.body.appendChild(p)
   }
 })()
 </script></body></html>`
@@ -46,7 +51,12 @@ export const CLIENT_HELPERS = `(function () {
   var q = new URLSearchParams(location.search)
   var legacy = q.get('nx_ticket')
   window.nxApp = (window.NextX ? NextX.createApp() : Promise.resolve(null)).catch(function () { return null })
-  nxApp.then(function (a) { if (a && window.NextXUI) NextXUI.mountUi({ app: a }) })
+  // Luôn gắn bộ giao diện NextX (cả khi không có bridge, vd hộp thoại mở từ nút trên thẻ — G-26): có bridge thì theo
+  // theme NextX; không có thì theo ?theme= do app gắn, rồi tới prefers-color-scheme.
+  nxApp.then(function (a) {
+    document.documentElement.classList.toggle('nx-no-bridge', !a)
+    if (window.NextXUI) NextXUI.mountUi(a ? { app: a } : { theme: q.get('theme') === 'light' || q.get('theme') === 'dark' ? q.get('theme') : undefined })
+  })
   window.nxApi = async function (path, body) {
     var a = await nxApp
     var init = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }
